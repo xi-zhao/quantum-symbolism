@@ -1,0 +1,41 @@
+[
+  {
+    "total": 256,
+    "max_gates": 4,
+    "correct": 3000,
+    "passed": true,
+    "fixed": 1000,
+    "shots": {
+      "count": 256,
+      "trials": 20,
+      "mean": 1.0,
+      "sd": 0.0
+    }
+  },
+  {
+    "total": 320,
+    "max_gates": 5,
+    "correct": 3000,
+    "passed": true,
+    "fixed": 1000,
+    "shots": {
+      "count": 256,
+      "trials": 20,
+      "mean": 1.0,
+      "sd": 0.0
+    }
+  },
+  {
+    "total": 384,
+    "max_gates": 6,
+    "correct": 3000,
+    "passed": true,
+    "fixed": 1000,
+    "shots": {
+      "count": 256,
+      "trials": 20,
+      "mean": 1.0,
+      "sd": 0.0
+    }
+  }
+]

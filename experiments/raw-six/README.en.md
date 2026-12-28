@@ -2,6 +2,8 @@
 
 [中文](README.md) · [Download the offline demo](demo.html) · [Gate examples](qasm/) · [Reproduction notes](REPRODUCE.md)
 
+[Follow-up compression study](compact/) · [All 51 measured candidates](compact/budgets.csv) · [Offline comparison and robot replays](compact/demo.html)
+
 Every run starts in |0⟩. A gate takes one raw scalar or one discrete symbol at a time. The same wire can be reset for additional classes, pixels, actions or next-token bits. Training uses finite proposals, enumeration or population search. All results are CPU simulations, with no gradient descent, neural feature extractor or trained classical readout.
 
 | Task | Main measurement | Control or limitation |

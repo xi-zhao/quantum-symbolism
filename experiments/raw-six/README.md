@@ -2,6 +2,8 @@
 
 [离线演示](demo.html) · [全部门表样例](qasm/) · [训练记录](results/training/) · [评测数据](results/) · [复现说明](REPRODUCE.md) · [English](README.en.md)
 
+**[第二轮还能少几门？](compact/)** 按相同主指标比较压缩前后，另测新布局和机器人初态。[离线交互](compact/demo.html) · [51 个候选](compact/budgets.csv)
+
 **六类任务，一次只用一个量子比特。** 从第一个原始采样点、像素、字符或传感器读数开始，一直算到末端测量。搜索门参数时只比较候选，未使用 Adam、反向传播、神经网络、教师输出或梯度下降。
 
 [![单比特实时桌面选点与六项实验入口](preview.png)](demo.html)

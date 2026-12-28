@@ -1,0 +1,50 @@
+[
+  {
+    "total": 110592,
+    "max_gates": 1,
+    "psnr": 23.660695590785934,
+    "passed": false
+  },
+  {
+    "total": 221184,
+    "max_gates": 2,
+    "psnr": 27.784435540951474,
+    "passed": false
+  },
+  {
+    "total": 331776,
+    "max_gates": 3,
+    "psnr": 27.996124737993775,
+    "passed": false
+  },
+  {
+    "total": 442368,
+    "max_gates": 4,
+    "psnr": 28.09585606414476,
+    "passed": false
+  },
+  {
+    "total": 552960,
+    "max_gates": 5,
+    "psnr": 28.40741849656746,
+    "passed": false
+  },
+  {
+    "total": 663552,
+    "max_gates": 6,
+    "psnr": 28.098930531553194,
+    "passed": false
+  },
+  {
+    "total": 774144,
+    "max_gates": 7,
+    "psnr": 27.856440182009102,
+    "passed": false
+  },
+  {
+    "total": 884736,
+    "max_gates": 8,
+    "psnr": 28.021332784912055,
+    "passed": false
+  }
+]

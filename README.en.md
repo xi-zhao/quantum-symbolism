@@ -4,6 +4,8 @@
 
 > **[Six new one-qubit experiments](experiments/raw-six/README.en.md)** use raw samples, tokens, pixels and sensors with derivative-free training. [Offline lab](experiments/raw-six/demo.html) · [Reproduce](experiments/raw-six/REPRODUCE.md)
 
+> [Gate-count study](experiments/raw-six/compact/) · [51 measured candidates](experiments/raw-six/compact/budgets.csv) · [Compact robot replays](experiments/raw-six/compact/demo.html)
+
 **Can one qubit read a handwritten digit directly from pixels with 110 rotations per class?**
 
 On the official MNIST test set, the shortest passing candidate got **9,501 out of 10,000** right. One image over 95%. With 1,000 shots per class, it dropped to **94.83%** on average.

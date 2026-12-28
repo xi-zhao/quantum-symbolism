@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一个量子比特，还能少几门？ · Quantum Symbolism</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#132b32;--blue:#1659bd;--edge:#ced8d9;--dim:#4a636c;--paper:#f4f6f5;--good:#006b56;--warn:#983a14}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:24px 36px}header,footer,.row,.cap{display:flex;align-items:center;justify-content:space-between;gap:15px}
+header{font:600 12px/1.4 monospace;letter-spacing:.1em;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+header b{font-size:18px;letter-spacing:-.03em}header b:before{content:"|0⟩";background:var(--blue);color:white;border-radius:6px;padding:4px 9px;margin-right:9px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(31px,4.2vw,56px);line-height:1.28;letter-spacing:-.05em;margin:24px 0 9px}
+p,.sub,footer{color:var(--dim)}.row{align-items:end;margin:22px 0 10px;flex-wrap:wrap}h2{font-size:21px}h3{font-size:18px;margin-bottom:8px}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}button:focus-visible{outline:3px solid #f59243;outline-offset:-3px}nav{padding:3px;border:1px solid var(--edge);border-radius:9px;background:white}
+nav button{font-size:14px;padding:5px 12px;border-radius:6px}nav button[aria-pressed=true]{color:white;background:var(--ink)}
+.board,article{border:1px solid var(--edge);border-radius:13px;overflow:hidden;background:white}
+.cv{display:grid;width:100%;grid-template-columns:1.45fr 1fr 20px 1fr 1.6fr 1fr 1.7fr;gap:14px;align-items:center;text-align:left;padding:11px 20px}
+.cv span:nth-child(2),.cv span:nth-child(4),.cv span:last-child{text-align:right}
+.cv span:nth-child(3){text-align:center;color:#759099}
+.cv span:nth-child(4){font-weight:750}.cv span:last-child{font-size:14px}
+.labels{color:var(--dim);font-size:13px;background:#eef2f1;padding-block:8px}
+.board button{border-top:1px solid #e7eced;position:relative}
+.board button:hover{background:#f4f7fb}.board button[aria-pressed=true]{background:#edf4ff;box-shadow:inset 4px 0 var(--blue);color:var(--blue)}
+.track{background:#e0e7e9;height:9px;border-radius:5px;overflow:hidden}.track i{display:block;background:var(--blue);height:100%;min-width:1px}
+.note{font-size:13px;line-height:1.65;margin-top:9px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+article{padding:21px 22px}.accent span{display:inline-block}.accent{color:var(--blue);font-family:monospace;font-size:13px;font-weight:700;letter-spacing:.07em}
+article p{margin-top:10px;font-size:15px}strong{color:var(--ink)}
+#law{padding:14px 16px;background:#102d39;color:#e2f8ff;border-radius:8px;font:15px/1.72 monospace;margin-top:14px;overflow-wrap:anywhere}
+#focus h2{font-size:25px;margin:4px 0}.scroll{max-height:286px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}th,td{padding:7px 6px;border-bottom:1px solid #e4eaec}
+th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--dim);position:sticky;top:0;background:white;font-weight:500}
+tr.win{background:#e4f4ee;font-weight:700}.ok{color:var(--good)}.miss{color:var(--warn)}
+video{display:block;width:100%;aspect-ratio:5/3;border-radius:8px;background:#162934;margin-top:15px}
+footer{font-size:13px;padding:17px 0;border-top:1px solid var(--edge)}
+@media(max-width:930px){.cv{grid-template-columns:1.35fr 1fr 16px 1fr .8fr 1fr;gap:7px;font-size:14px;padding:11px 12px}.cv span:last-child{display:none}.grid{grid-template-columns:1fr}.cap{flex-wrap:wrap}}
+@media(max-width:635px){main{padding:15px 12px}header b{font-size:clamp(12px,3.7vw,16px)}header{gap:2px;white-space:nowrap;font-size:clamp(9px,2.65vw,11px);letter-spacing:0}header b:before{margin-right:6px;padding:4px 6px}article{padding:17px 14px}.cv{grid-template-columns:1.04fr 1fr 10px .98fr .58fr;font-size:12px;padding:12px 8px;gap:3px}.cv span:nth-child(5){display:none}.cv span:nth-child(6){text-align:right}.labels{font-size:11px}.row{gap:8px}h1{font-size:clamp(20px,6.55vw,33px)}body{font-size:15px}th,td{padding:7px 4px;font-size:12px}footer{display:block}.note{font-size:12px}}
+</style>
+<main>
+<header><b>Quantum Symbolism</b><span>01 QUBIT / 06 TASKS</span></header>
+<h1>一个量子比特，还能少几门？</h1>
+<p>逐门读入原始数据，不用梯度下降。对照上一轮的实测成绩，找出本轮达标的最短线路。</p>
+<div class="row"><h2>六类任务，七个测项</h2><nav aria-label="门数口径"><button aria-pressed="true">完整输出</button><button aria-pressed="false">单条线路上限</button></nav></div>
+<div class="board"><div class="cv labels"><span>点选任务</span><span>原门数</span><span></span><span>压缩后</span><span>剩余门数占比</span><span>压缩倍数</span><span>压缩后主指标</span></div><div id="list"></div></div>
+<p class="note" id="scope"></p>
+<section class="grid" aria-live="polite">
+<article id="focus"><div class="accent" id="tag"></div><h2 id="name"></h2><strong id="compare"></strong><div id="law"></div><p id="explain"></p><p id="caveat"></p></article>
+<article><div class="cap"><h3 id="budgets"></h3><small class="sub">按完整输出门数排序</small></div>
+<div class="scroll"><table><thead><tr><th>候选</th><th>总门数</th><th id="metric"></th><th>结果</th></tr></thead><tbody></tbody></table></div><p class="note" id="bound"></p></article></section>
+<div class="row"><h2>压缩后的机器人实测回放</h2><span class="sub">MuJoCo · 无扰动初态 · 各 8 秒</span></div>
+<div class="grid" style="margin-top:10px">
+<article><div class="cap"><h3>Go2 四足</h3><strong>28 门 / 步</strong></div><video muted controls loop playsinline preload="auto" src="data:video/mp4;base64,@@go2"></video><p>20 次扰动测试都走完 8 秒，平均前进 18.11 米。横向偏移增大。</p></article>
+<article><div class="cap"><h3>Revo3 灵巧手</h3><strong>21 门 / 步</strong></div><video muted controls loop playsinline preload="auto" src="data:video/mp4;base64,@@revo3"></video><p>每个执行器只读时钟或关节角。10 次扰动测试都坚持到 20 秒，画面截取前 8 秒。</p></article>
+</div>
+<footer>CPU 理想模拟 · Rx、Ry、Rz 各算一门，复位、读出、经典控制和重复采样另计。<br>测试结果曾用于决定追加哪些候选。这里报告已测最小值，未证明全局最优或量子优势。<span>QUANTUM SYMBOLISM</span></footer>
+</main>
+<script>
+const rows=/*DATA*/;
+const details={
+voice:['语音十词','录音','类别','答对数','1,349 / 2,567','1,853 × 10 × 640 + 2 × 10','把三重回波改成单回波，删除零权重，逐个读取 16,000 个 PCM 采样值。两版都答对 52.55%，其中 198 条由错变对，另 198 条由对变错。','若每类测量 1,000 次，平均准确率从 51.56% 降到 51.00%。同时守住两项均值的最短候选用 16,710,420 门，理想准确率 52.94%。','同一说话人不会跨训练、验证和测试集。有限采样平均取 20 轮。'],
+text:['唐诗续字','字（按位采样）','输出位','困惑度 ↓','470.21 PPL','|0⟩ → Ry(θ[上字, 输出前缀]) → 测量　× 12','只读最近一个字，将原模型的一字消融精确编译为每位一个 Ry。测试集有 20,000 个预测位置。','从四字缩到一字改变了分布。仍需保存 990,231 个角度。枚举 4,096 个候选字要访问 4,095 个内节点。','12 门对应直接按位抽样。困惑度越低越好。'],
+reach:['VLA 选点','指令','候选位置','答对数','3,000 / 3,000','|0⟩ → Ry(词) → Rx(B) → Ry(G) → Rx(R)','指令和三个原始色值各读一次，64 个位置共享同一张门表。每个旋转角都是该输入的仿射函数。','固定指令只对 1,000 次。另换 1,000 张桌面仍全部命中。场景只有三条指令，简单 RGB 规则也能满分。','要求每个位置读完四项输入、每门只读一项时，4 门达到这个约束下的下限。'],
+world:['JEPA 终点','12 步路径','位','命中数','1,000 / 1,000','2 × (4 + 6 + 4 + 3) × 16 + 12 × 4 = 592','原版对 256 个终点各跑两次。新版从低位到高位读出行列各 4 位，用前面已判定的位修正下一条线路。','压缩主要来自把 512 个设置换成 8 个。利用 16 × 16 环面和固定光斑形状，不能外推到一般世界模型。','每个设置测量 256 次，10 轮模拟都命中全部 1,000 个终点。'],
+go2:['Go2 四足','控制步','执行器','前进 / m','20 / 20 · 18.11 m','4 × 1 + 8 × 3 = 28','每条腿的三个执行器分配 1、3、3 门。20 次都走满 8 秒，平均横向偏移从 0.566 增至 0.658 米。','原测试中 30 门版前进 17.78 米，偏移 0.565 米。另换 20 组初态，原版、28 门和 30 门的偏移分别为 0.423、0.865 和 0.706 米。','达标要求完成 20 次且平均前进距离不降。横向偏移单列。'],
+revo3:['Revo3 手','控制步','执行器','积分模长','10 / 10 · 6.58','6 × Ry(时钟) + 15 × Ry(关节角)','不同执行器分工，一门就能输出控制量。统一用同一种结构时，同样 21 门却一次也没撑到 20 秒。','一门版可化为余弦控制律。指标 ‖∫ω dt‖ / 2π 并不等于绕固定轴的圈数。新初态复测也全部完成。','达标要求 10 次都满 20 秒，累计角路程与积分模长的均值均不下降。'],
+movie:['视频插帧','RGB 帧','像素通道','PSNR / dB','28.627 dB','Ry(t+1) → Rz(t+3) → Ry(t−1) → Ry(t+1)','每门只取同一位置、同一通道的一个原始色值。256 × 144 × 3 个通道分别计算，补回一段循环视频的 48 个奇数帧。','最好的 3 门候选为 28.025 dB，低于原版。4 门达到 28.627 dB，仍低于线性插帧的 28.664 dB。','按全部通道的均方误差计算 PSNR。每通道采样 1,000 次时，期望均方误差对应 28.306 dB。']
+};
+const $=s=>document.querySelector(s), fmt=x=>x.toLocaleString('en-US'), wins=rows.filter(v=>v.shortest);
+let active='world',single=false;
+function draw(){
+ $('#list').replaceChildren();
+ for(const v of wins){
+   const d=details[v.task],b=single?v.max_gates:v.total;
+   const old=single?v.baseline_max:v.baseline_total;
+   const btn=document.createElement('button');
+   btn.className='cv';btn.setAttribute('aria-pressed',v.task===active);
+   btn.innerHTML=`<b>${d[0]}</b><span>${fmt(old)}</span><span>→</span><span>${fmt(b)}</span><span class="track"><i style="width:${100*b/old}%"></i></span><span>${(old/b).toFixed(2)}×</span><span>${d[4]}</span>`;
+   btn.onclick=()=>{active=v.task;draw();btnFocus()};$('#list').append(btn);
+ }
+ $('#scope').textContent=single?'单条线路从复位到测量，取一次完整输出中最长的那一条。各任务的计数单位见下方。':'语音的每个类别、每个候选位置或每个执行器都要单独运行。总门数按一次完整输出相加，唐诗按最长路径。';
+ const v=wins.find(r=>r.task===active),d=details[active],options=rows.filter(r=>r.task===active);
+ const val=n=>v.metric==='correct'?fmt(n):n.toFixed(v.metric==='psnr'?4:3);
+ $('#tag').innerHTML=`<span>每${d[1]} ${fmt(v.total)} 门</span>　<span>每${d[2]}最多 ${fmt(v.max_gates)} 门</span>`;
+ $('#name').textContent=d[0];$('#compare').textContent=`${d[3]}　${val(v.baseline)} → ${val(v.measured)}`;
+ $('#law').textContent=d[5];$('#explain').textContent=d[6];$('#caveat').textContent=d[7];$('#bound').textContent=d[8];
+ $('#budgets').textContent=options.length+' 个实测候选';$('#metric').textContent=d[3];
+ $('tbody').innerHTML=options.map(r=>`<tr class="${r.shortest?'win':''}"><td>${r.source==='world'?'容差 '+r.variant:r.source==='voice'||r.source==='go2'||r.source==='legs'||r.metric==='psnr'&&r.source!=='movie'?r.variant:r.source+' '+r.variant}</td><td>${fmt(r.total)}</td><td>${val(r.measured)}</td><td class="${r.passed?'ok':'miss'}">${r.shortest?'最短达标':r.passed?'达标':'未达'}</td></tr>`).join('');
+ const box=$('.scroll'),tr=$('.win');box.scrollTop=Math.max(0,tr.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-box.clientHeight/2);
+}
+function btnFocus(){$('#list [aria-pressed=true]').focus({preventScroll:true})}
+const toggles=document.querySelectorAll('nav button');
+toggles.forEach((b,i)=>b.onclick=()=>{single=!!i;toggles.forEach(t=>t.setAttribute('aria-pressed',t===b));draw()});
+draw();
+</script>
+</html>

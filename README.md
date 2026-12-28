@@ -4,6 +4,8 @@
 
 > **[六项单比特新实验](experiments/raw-six/)**　从原始语音、字符、RGB 和传感器直接驱动量子门，全程不用梯度下降。[离线交互](experiments/raw-six/demo.html) · [核验命令](experiments/raw-six/REPRODUCE.md)
 
+> **[门数压缩实验](experiments/raw-six/compact/)**　VLA 每个位置 4 门，周期世界每条路径 592 门。[51 个实测候选](experiments/raw-six/compact/budgets.csv) · [压缩版回放](experiments/raw-six/compact/demo.html)
+
 **1 个量子比特，直接读手写数字的原始像素。每类最多 110 个旋转门，能过 95% 吗？**
 
 在 MNIST 官方测试集上，答对了 **9,501 / 10,000**。只多对一张。

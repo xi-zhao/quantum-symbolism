@@ -1,0 +1,8 @@
+{
+  "total": 12,
+  "max_gates": 1,
+  "ppl": 470.21142947034247,
+  "angles": 990231,
+  "targets": 20000,
+  "passed": true
+}

@@ -1,0 +1,9 @@
+Speech: 2567 saved decisions, 10 complete complex simulations. Max error 4.8457349244301895e-11
+Verse: all 20000 next-character probabilities and four ablations.
+Reach: all 3000 instructions, all 64 action probabilities.
+World: 1000 rollouts including 521 held-out starts. Checked inverse circuits.
+go2 1920 commands at archived simulation times match the 8-gate schedules.
+revo3 42000 commands at archived simulation times match the 8-gate schedules.
+Video: 500 independent state vectors, 48 archived per-frame losses.
+Qiskit, 18 examples. Max error 2.220446049250313e-16
+All six offline checks passed.

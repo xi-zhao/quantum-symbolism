@@ -1,0 +1,44 @@
+[
+  {
+    "name": "sym5_mixed",
+    "total": 552960,
+    "max_gates": 5,
+    "psnr": 28.52011504738733,
+    "passed": false
+  },
+  {
+    "name": "sym5_static",
+    "total": 552960,
+    "max_gates": 5,
+    "psnr": 28.522138172393348,
+    "passed": false
+  },
+  {
+    "name": "sym7_mixed",
+    "total": 774144,
+    "max_gates": 7,
+    "psnr": 28.604863404905096,
+    "passed": true
+  },
+  {
+    "name": "sym7_static",
+    "total": 774144,
+    "max_gates": 7,
+    "psnr": 28.601816349529464,
+    "passed": true
+  },
+  {
+    "name": "sym9_mixed",
+    "total": 995328,
+    "max_gates": 9,
+    "psnr": 28.59978688062556,
+    "passed": true
+  },
+  {
+    "name": "sym9_static",
+    "total": 995328,
+    "max_gates": 9,
+    "psnr": 28.601163103017704,
+    "passed": true
+  }
+]

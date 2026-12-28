@@ -1,0 +1,16 @@
+[
+  {
+    "name": "phasevideo4",
+    "total": 442368,
+    "max_gates": 4,
+    "psnr": 28.62701760064101,
+    "passed": true
+  },
+  {
+    "name": "phasevideo5",
+    "total": 552960,
+    "max_gates": 5,
+    "psnr": 28.641880453715274,
+    "passed": true
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "offset5",
+    "total": 552960,
+    "max_gates": 5,
+    "psnr": 28.57664047082939,
+    "passed": false
+  },
+  {
+    "name": "offset6",
+    "total": 663552,
+    "max_gates": 6,
+    "psnr": 28.621271744858767,
+    "passed": true
+  }
+]

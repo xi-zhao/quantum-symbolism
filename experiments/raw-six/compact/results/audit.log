@@ -1,0 +1,10 @@
+Speech: changed predictions, gained, lost: 696 198 198
+Speech: 11 full score tables and 20 raw-WAV passes, max probability error 5.8266724778377466e-12
+Language: 20000 target log probabilities match the frozen one-token ablation.
+VLA: all 3000 actions correct.
+World: 1000 endpoints, 592 rotations per path, eight sequential settings.
+Controls: go2 160 archived time steps.
+Controls: revo3 800 archived time steps.
+Video: per-frame PSNR audit and 500 raw-value probes.
+Qiskit max probability error 5.551115123125783e-17
+OK: 25 OpenQASM examples.

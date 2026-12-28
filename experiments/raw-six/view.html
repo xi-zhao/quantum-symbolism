@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一个量子比特的六场实验 · Quantum Symbolism</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f2;color:#182537;font:16px/1.55 system-ui,"Noto Sans CJK SC",sans-serif}
+main{max-width:1160px;margin:auto;padding:0 35px 40px}.mast,.row,.toolbar,footer,.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mast{border-bottom:2px solid #192537;padding:21px 0 15px;font-weight:700;font-size:13px;letter-spacing:.04em}
+.mast i{display:inline-block;background:#294ee7;border-radius:100%;width:10px;height:10px;margin-right:9px}
+.mast span:last-child,small,.hint{font-weight:400;font-size:13px;color:#596676}header{margin:26px 0 21px}
+h1{font-size:clamp(29px,4vw,44px);line-height:1.27;margin:0;letter-spacing:-.05em}
+em{font-style:normal;color:#274de2}p{margin:8px 0}header p{color:#526074}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+button,select{cursor:pointer;background:#fff;color:inherit;font:inherit;font-size:14px;border:1px solid #c7cfdb;border-radius:6px;padding:7px 13px}
+button:hover,select:hover{border-color:#274de2}button[aria-pressed=true]{background:#294ee7;color:#fff;border-color:#294ee7}
+button:focus-visible,select:focus-visible{outline:3px solid #e49831}
+nav button{text-align:left;border:1px solid #cbd1d9;background:transparent;padding:12px 14px;border-radius:8px}
+nav strong{display:block;font:700 24px/1.5 system-ui,sans-serif;letter-spacing:-.03em}nav span{font-size:13px}
+#panel{margin-top:20px;border:1px solid #d9dee5;background:white;border-radius:12px;padding:25px 28px;display:grid;grid-template-columns:1.11fr 1fr;gap:30px;min-height:418px}
+h2{font-size:25px;letter-spacing:-.04em;line-height:1.4;margin:7px 0 13px}
+h3{font-size:16px;margin:8px 0}aside{font-size:15px;align-self:center}aside>p{color:#354457;margin:10px 0 16px}
+.tag,code{font:600 12px/1.5 ui-monospace,monospace;color:#254bcf;letter-spacing:.08em}
+.stat{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid #e4e8ee;padding:10px 0;gap:10px;font-size:14px}
+.stat b{font-size:18px;white-space:nowrap}.note{border-left:3px solid #eb963e;background:#fff8eb;font-size:14px;padding:10px 13px;margin-top:12px}
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f4f6fb;border-radius:9px;padding:16px;min-width:0}
+.toolbar{justify-content:center;flex-wrap:wrap;margin:10px 0;width:100%}.toolbar button{padding:6px 12px}
+canvas{max-width:100%;height:auto;display:block}#scene{width:298px}
+.hint{font-size:13px;text-align:center;width:100%;line-height:1.65}
+audio{width:100%;margin-top:8px}video{max-width:100%;width:100%;background:#111f31;border-radius:6px}
+.bars{width:100%;display:grid;gap:6px;margin:12px 0}
+.bar{display:grid;grid-template-columns:46px auto 55px;align-items:center;gap:10px;font:14px/1.4 ui-monospace,monospace}
+.track{height:11px;background:#e1e7f1;border-radius:2px;overflow:hidden}.track div{height:100%;background:#91a2c7}
+.bar.win{color:#294ee7;font-weight:700}.win .track div{background:#294ee7}.bar span:last-child{text-align:right}
+#lines{font:600 23px/1.8 "Noto Serif CJK SC",serif;letter-spacing:.12em}
+#words{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%}#words button{padding:4px 1px;font-size:13px}
+.between{width:100%}.between>*{flex:1;text-align:center}input[type=range]{width:100%;accent-color:#294ee7}#steps{font-size:21px;letter-spacing:2px}
+footer{font-size:12px;color:#566274;padding:17px 0;align-items:start}footer a{color:#354c8e}details{font-size:13px;padding:12px 0;border-bottom:1px solid #d7dce4}summary{cursor:pointer;font-weight:600}
+@media(max-width:830px){nav{grid-template-columns:repeat(3,1fr)}#panel{grid-template-columns:1fr;gap:18px;padding:17px}main{padding:0 17px 25px}.mast{font-size:11px}.mast span:last-child{font-size:11px}nav button{padding:8px 11px}nav strong{font-size:20px}.stage{padding:12px}header p{font-size:14px}footer{flex-wrap:wrap}h2{font-size:23px}header{margin-top:20px}}
+</style>
+</head>
+<body><main>
+<div class="mast"><span><i></i>QUANTUM SYMBOLISM　/　02</span><span>单比特 · 经典模拟</span></div>
+<header><h1>一个量子比特，<em>能学会什么？</em></h1>
+<p>从原始输入开始，逐门提取特征。六类任务，全程不用梯度下降。点一个实验查看证据。</p></header>
+<nav id="tabs" aria-label="六个实验"></nav>
+<section id="panel"></section>
+<details><summary>一个比特为什么可以给 64 个位置打分？</summary>
+<p>每次都将同一个比特重新制备到 |0⟩。单比特是线路的宽度，每个输出可使用独立的线路设置。这里的大多数结果使用理想概率，硬件需要反复制备和测量。次数、线路长度与经典计算开销都要单独计算。</p>
+<p>桌面与周期世界在本页实时计算。唐诗、语音、机器人和视频展示存档结果。语音来自 Pete Warden / Google Speech Commands v0.01，CC BY 4.0。控制场景来自 Unitree Go2 与 Lixin Xu / BrainCoTech Revo3。诗句语料来自 chinese-poetry。项目内的 NOTICE.md 列出了素材和许可。</p></details>
+<footer><span>模型宽度为 1 比特。全部为 CPU 上的理想模拟，未验证硬件优势。</span><span>RAW INPUT　/　NO GRADIENTS</span></footer>
+</main>
+<script>
+const D=__DATA__;
+const el=id=>document.getElementById(id), tabs=el('tabs'), panel=el('panel');
+const names=[['VLA 选点','3,000 / 3,000'],['JEPA 终点','1,000 / 1,000'],['语音十词','52.55%'],['唐诗困惑度','473.84'],['具身控制','15.81 m'],['视频插帧','28.59 dB']];
+function show(i){
+  tabs.innerHTML=names.map((d,k)=>`<button aria-pressed="${i===k}" onclick="show(${k})"><span>${d[0]}</span><strong>${d[1]}</strong></button>`).join('');
+  [reach,world,voice,verse,robot,movie][i]();
+}
+function page(stage,tag,title,body,stats,note){
+  panel.innerHTML=`<div class="stage">${stage}</div><aside><div class="tag">${tag}</div><h2>${title}</h2><p>${body}</p>
+  ${stats.map(([name,v])=>`<div class="stat"><span>${name}</span><b>${v}</b></div>`).join('')}
+  <div class="note">${note}</div></aside>`;
+}
+function turn(v,a,t){
+ const j=(a+1)%3,k=(a+2)%3,u=v[j],w=v[k],c=Math.cos(t),s=Math.sin(t);
+ v[j]=c*u-s*w; v[k]=s*u+c*w;
+}
+function grid(n){
+ const c=el('scene'),g=c.getContext('2d'),u=c.width/n;
+ g.fillStyle='#142138';g.fillRect(0,0,c.width,c.height);
+ for(let k=0;k<n*n;k++){g.fillStyle='#233654';g.fillRect((k%n)*u+1,Math.floor(k/n)*u+1,u-2,u-2)}
+ return [g,u];
+}
+function reach(){
+ page(`<div id="ct" class="toolbar"></div><canvas id="scene" width="640" height="640" aria-label="彩色目标"></canvas>
+ <div class="toolbar"><button id="more">换张桌面 →</button><span id="pos"></span></div><div class="hint">白框是线路选择的位置 · 本机实时逐门计算</div>`,
+ '01 / VISION · LANGUAGE · ACTION','同一张桌面，换个指令会怎样？',
+ '每个位置只输入红、绿、蓝三个亮度值和指令编号。同一套门分别评估 64 个位置，选出测到 1 的概率最高的位置。',
+ [['每张图的逻辑旋转门','13 × 64'],['固定为「取红块」','1,000 / 3,000'],['全部换成同轴旋转','493 / 3,000']],
+ '简单的 RGB 通道峰值规则也能全对。这里只测三条固定指令下的坐标选择，没有执行抓取。');
+ let img=0,token=0;
+ function paint(){
+   const m=D.reach,rgb=m.rgb[img],[g,u]=grid(8);
+   el('ct').innerHTML=['红','绿','蓝'].map((s,i)=>`<button aria-pressed="${token===i}">取${s}块</button>`).join('');
+   [...el('ct').children].forEach((b,i)=>b.onclick=()=>{token=i;paint()});
+   let best=-1,at=-1;
+   rgb.forEach((pixel,k)=>{
+     const v=[0,0,1],x=[...pixel,token];
+     for(const [a,j,w,b] of m.gates)turn(v,a,w*x[j]+b);
+     const p=(1-v[2])/2;
+     if(p>best){best=p;at=k}
+     g.fillStyle=`rgb(${pixel.map(t=>Math.round(255*t)).join(',')})`;
+     g.fillRect(k%8*u+2,Math.floor(k/8)*u+2,u-4,u-4);
+   });
+   g.lineWidth=7;g.strokeStyle='#fff';g.strokeRect(at%8*u+4,Math.floor(at/8)*u+4,u-8,u-8);
+   el('pos').textContent=`第 ${img+1} 张 · P(1) = ${best.toFixed(3)} · ${at===m.target[img][token]?'命中':'未命中'}`;
+ }
+ el('more').onclick=()=>{img=(img+1)%20;paint()};paint();
+}
+function world(){
+ page(`<div id="steps"></div><canvas id="scene" width="640" height="640"></canvas><input type="range" id="step" min="0" max="12" value="12" aria-label="预测步数"><div class="toolbar"><button id="more">换条路径 →</button><span id="pos"></span></div><div class="hint">灰色为起点 · 橙色为真值 · 蓝框为预测</div>`,
+ '02 / ACTION-CONDITIONED PREDICTION','只看第一帧，预测第 12 步',
+ '两个单比特设置依次读取 256 个灰度值。每个动作再加一个相位门。最后反向运行候选图像的编码线路，按回到初态的概率选终点。',
+ [['训练所用起点','128 / 256'],['未用作训练起点的轨迹','521 / 521'],['维持初始状态','56 / 1,000']],
+ '这是有周期边界的合成世界。查找终点需要 256 个候选和两种设置，每条路径共 407,552 个逻辑门。经典模加法也能精确求解。');
+ const m=D.world;
+ function embed(mode,x){
+   const [h,k,a]=mode,v=[0,0,1];
+   for(let j=0;j<256;j++){
+     const ph=Math.PI/8*(h*Math.floor(j/16)+k*(j%16));
+     turn(v,2,-ph);turn(v,1,a*x[j]);turn(v,2,ph);
+   }
+   return v;
+ }
+ const code=m.modes.map(mode=>m.frames.map(x=>embed(mode,x)));
+ let idx=0;
+ function paint(){
+   const n=Number(el('step').value),s=m.start[idx],act=m.actions[idx],[g,u]=grid(16);
+   const v=code.map(a=>a[s].slice());
+   let r=Math.floor(s/16),c=s%16;
+   for(const a of act.slice(0,n)){
+     r=(r+[0,1,0,-1][a]+16)%16;c=(c+[1,0,-1,0][a]+16)%16;
+     v.forEach((q,l)=>turn(q,2,m.turns[l][a]));
+   }
+   let at=-1,score=-10;
+   for(let j=0;j<256;j++){
+     let f=0;for(let l=0;l<2;l++)for(let d=0;d<3;d++)f+=v[l][d]*code[l][j][d];
+     if(f>score){score=f;at=j}
+   }
+   g.fillStyle='#abb6cb';g.fillRect(s%16*u+7,Math.floor(s/16)*u+7,u-14,u-14);
+   g.fillStyle='#ffb459';g.fillRect(c*u+7,r*u+7,u-14,u-14);
+   g.strokeStyle='#71c8ff';g.lineWidth=5;g.strokeRect(at%16*u+3,Math.floor(at/16)*u+3,u-6,u-6);
+   el('steps').innerHTML=act.map((a,i)=>`<span style="color:${i<n?'#274de2':'#acb6cb'}">${'→↓←↑'[a]}</span>`).join('');
+   el('pos').textContent=`第 ${n} 步 · ${at===r*16+c?'命中':'未命中'}`;
+ }
+ el('step').oninput=paint;el('more').onclick=()=>{idx=(idx+1)%30;paint()};paint();
+}
+function bars(labels,p,prob=true){
+ const max=Math.max(...p);
+ return labels.map((v,j)=>`<div class="bar ${p[j]===max?'win':''}"><span>${v}</span><div class="track"><div style="width:${100*p[j]/(prob?1:max)}%"></div></div><span>${prob?p[j].toFixed(3):(p[j]*100).toFixed(2)+'%'}</span></div>`).join('');
+}
+function voice(){
+ page(`<div id="words"></div><audio controls id="clip"></audio><div class="bars" id="bars"></div><b id="pos"></b><div class="hint">十套设置分别读出 P(1)，分数不必相加为 1</div>`,
+ '03 / SPEECH COMMANDS','让原始波形直接旋转一个比特',
+ '每次读一个 PCM 采样值。用固定相位门区分时间结构，再通过对称回波累积读出。这里可以听到存档中的十条原始录音。',
+ [['完整测试集','1,349 / 2,567'],['删去采样间的相位门','228 / 2,567'],['每类采样 1,000 次','51.56%']],
+ '十类合计约 1.77 亿个逻辑旋转门。旧版使用经典声学特征和 8 比特，在同一批录音上达到 85.31%。');
+ const m=D.voice;
+ function choose(i){
+   const a=m.audio[i],pred=a.p.indexOf(Math.max(...a.p));
+   el('words').innerHTML=m.words.map((s,j)=>`<button aria-pressed="${j===i}">${s}</button>`).join('');
+   [...el('words').children].forEach((b,j)=>b.onclick=()=>choose(j));
+   el('clip').src='data:audio/wav;base64,'+a.wav;
+   el('bars').innerHTML=bars(m.words,a.p);
+   el('pos').textContent=`原词 ${m.words[i]}　预测 ${m.words[pred]}　${i===pred?'正确':'错误'}`;
+ }
+ choose(1);
+}
+function verse(){
+ page(`<div id="choices" class="toolbar"></div><div class="hint">下一个字的六个最高概率</div><div id="bars" class="bars"></div><div id="lines"></div><div class="hint">固定三个种子的截断采样，未筛去不通顺的句子</div>`,
+ '04 / CHARACTER MODEL','明月之后，接哪一个字？',
+ '4,096 字词表。每次重置同一个比特，预测下一字编号的一位。前面已经选定的位决定接下来使用哪一组门。',
+ [['只给最近两个字','468.73'],['去掉字间相位门','522.05'],['不输入上文','1,303.44']],
+ '困惑度越低越好。评估覆盖 5,000 句的 20,000 个下一字。模型存了约 198 万个角度，只看最多四个字的上下文。');
+ const prompts=Object.keys(D.text);
+ function choose(i){
+  const a=D.text[prompts[i]];
+  el('choices').innerHTML=prompts.map((s,j)=>`<button aria-pressed="${i===j}">${s}</button>`).join('');
+  [...el('choices').children].forEach((b,j)=>b.onclick=()=>choose(j));
+  el('bars').innerHTML=bars(a.chars,a.p,false);
+  el('lines').innerHTML=a.lines.map(t=>`<div><em>${t.slice(0,2)}</em>${t.slice(2)}</div>`).join('');
+ }
+ choose(0);
+}
+function robot(hand=false){
+ const tag=hand?'revo3':'go2';
+ page(`<div class="toolbar"><button id="dog" aria-pressed="${!hand}">Go2 四足</button><button id="hand" aria-pressed="${hand}">Revo3 灵巧手</button></div><video id="clip" controls playsinline muted loop></video><div class="hint">MuJoCo 无扰动轨迹回放 · 每个执行器 8 个门</div>`,
+ '05 / EMBODIED CONTROL',hand?'手指能持续带动球转动吗？':'能在扰动下走满 8 秒吗？',
+ hand?'21 个位置指令由原始时间、球的位置和速度、手指关节状态驱动。每次运行 20 秒，10 次均未触发提前停止。':'12 个关节的力矩来自量子比特的 Z 期望值。20 组初始扰动下全部走满 8 秒，平均前进 15.81 米。',
+ hand?[['平均角路程 / 2π','4.99'],['角速度积分模长 / 2π','3.26'],['去掉时间输入后者降至','0.04']]:[['冻结所有传感器','0 / 20'],['去掉机身反馈','20 / 20'],['去掉时间变化','0 / 20']],
+ hand?'两种角运动指标都不能解释为绕固定轴转了多少圈。这里测量的是仿真器中的球运动。':'去掉机身反馈仍能走满，平均前进 15.92 米。关节反馈在这组实验中已经足够。');
+ el('clip').src='data:video/mp4;base64,'+D.movies[tag];
+ el('dog').onclick=()=>robot(false);el('hand').onclick=()=>robot(true);
+}
+function movie(){
+ page(`<div class="between"><b>真实奇数帧</b><b>单比特重建</b></div><video id="clip" controls playsinline muted loop></video><div class="hint">仅播放被留出的 48 帧 · 每通道 47 个门</div>`,
+ '06 / FRAME INTERPOLATION','删掉一半画面，再逐像素补回',
+ '训练只看偶数帧。线路按固定地址直接读取周围的原始色值，最终测到 1 的概率就是预测色值。两边同步播放所有留出的奇数帧。',
+ [['重复上一帧','24.31 dB'],['线性插值','28.66 dB'],['三次插值','28.91 dB']],
+ 'PSNR 越高越好。本次 28.59 dB，仍低于两种简单插值。实验只涉及一段周期视频。');
+ el('clip').src='data:video/mp4;base64,'+D.movies.movie;
+}
+show(0);
+</script></body></html>

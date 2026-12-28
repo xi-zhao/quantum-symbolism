@@ -1,0 +1,14 @@
+{
+  "total": 3000,
+  "correct": 3000,
+  "fixed": 1000,
+  "commuting": 493,
+  "rgb_correct": 3000,
+  "gates": 13,
+  "shots": {
+    "count": 256,
+    "trials": 20,
+    "mean": 1.0,
+    "sd": 0.0
+  }
+}

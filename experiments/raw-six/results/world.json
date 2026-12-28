@@ -1,0 +1,19 @@
+{
+  "total": 1000,
+  "correct": 1000,
+  "still": 56,
+  "unseen": 521,
+  "unseen_correct": 521,
+  "first_mode": 65,
+  "encoder_gates": [
+    512,
+    272
+  ],
+  "total_gates": 407552,
+  "shots": {
+    "count": 256,
+    "trials": 10,
+    "mean": 0.9996,
+    "sd": 0.000489897948556636
+  }
+}

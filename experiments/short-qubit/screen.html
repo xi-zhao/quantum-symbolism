@@ -1,0 +1,144 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>110 门的单比特手写识别器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9f9f6;color:#111e31;font:16px/1.55 Arial,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}main{width:min(100% - 32px,990px);margin:22px auto 56px}
+nav,.flex,.stats,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}nav{font-size:14px;font-weight:bold;padding:0 0 12px;border-bottom:2px solid}h1{letter-spacing:-1px;font-size:clamp(25px,4vw,38px);margin:22px 0 12px}h2{margin:0;font-size:20px}p{margin:8px 0 14px;color:#465870;font-size:15px}
+em,.blue{font-style:normal;color:#2448db}small{color:#53637c;font-size:14px}button,input{font:inherit;font-size:14px;cursor:pointer;background:transparent;padding:7px 11px;border:1px solid #bcc7d3;border-radius:7px;color:inherit}button:hover{border-color:#2448db}button[aria-pressed=true],button.primary{background:#2448db;color:white;border-color:#2448db}
+.row{justify-content:flex-start;flex-wrap:wrap;gap:6px}.stats{gap:24px;align-items:flex-end;justify-content:space-between;margin:18px 0 8px}.num{font-size:clamp(24px,4vw,39px);font-weight:700;line-height:1.25;letter-spacing:-1px}.num span{font-size:.6em}.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:30px;align-items:center}.panel{margin-top:18px;border-top:1px solid #bfcad2;padding-top:16px}.panel p{margin-bottom:8px}
+#chart{display:block;width:100%;height:205px;cursor:crosshair;touch-action:none}input[type=range]{display:block;width:100%;accent-color:#2448db;padding:0;margin:4px 0 11px}#digit{width:min(100%,240px);display:block;margin:0 auto;height:auto}#digitPanel{text-align:center}
+#prediction{font-weight:bold;font-size:20px;color:#2448db}.bars{width:100%;height:132px;display:flex;align-items:flex-end;gap:6px;margin:5px 0}.bars button{display:flex;flex:1;height:100%;align-items:center;justify-content:flex-end;flex-direction:column;gap:3px;border:0;background:transparent;padding:0;color:#344661}.bars i{width:66%;background:#a3afc2;border-radius:4px 4px 0 0;min-height:2px}.bars .sel i{background:#2448db}.bars .sel{color:#2448db;font-weight:700}.bars small{font-size:12px}
+#number{width:82px}#gate{font:600 15px/1.6 monospace;overflow-wrap:anywhere}#readout{min-height:24px;margin-bottom:8px}#current{font-weight:bold}#note{min-height:45px}#details{padding:15px 0}#status{font-size:13px}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:12px}.stats{gap:4px}.stats small{font-size:11px}main{margin-top:10px}.row{gap:6px}button{font-size:13px;padding:7px 8px}#chart{height:180px}#digit{max-width:190px}h1{margin:14px 0 8px}#note{min-height:auto}#status{font-size:11px}.bars small{font-size:10px}.bars{gap:2px}p{font-size:14px}.num{font-size:24px}}
+</style>
+<main>
+<nav><span>1 QUBIT　/　MNIST</span><span id="status">正在解压测试集…</span></nav>
+<h1>手写数字识别，<em>多少门能过 95%？</em></h1>
+<p>从每类 16,848 门开始。单像素旋转线路在 50 至 128 门之间逐门测试，最早过线的是 <b>110 门</b>。切换下方线路，看看它读了哪些像素。</p>
+<div class="row" id="choices">
+<button data-k="scan110">最短过线 · 110</button><button data-k="scan122">122 门</button><button data-k="scan256">256 门</button><button data-k="scan400">400 门</button><button data-k="pair97">保留交换子 · 580</button><button data-k="scan784">全像素 · 784</button><button data-k="plain784">全像素 · 无蒸馏</button>
+</div>
+<div class="stats">
+<div><small>每类最多旋转门</small><div class="num blue" id="gates"></div></div>
+<div><small>10 类共读像素</small><div class="num" id="pixels"></div></div>
+<div><small>答对 / 10,000</small><div class="num" id="hits"></div></div>
+<div><small>测试准确率</small><div class="num blue" id="accuracy"></div></div>
+</div>
+<canvas id="chart" aria-label="每类 50 至 128 门的测试准确率。点击折线切换模型。"></canvas>
+<div style="margin-left:48px;margin-right:16px"><input type="range" id="budget" min="50" max="128" step="1" value="110" aria-label="门数"></div>
+<div class="flex"><small>拖动查看 50–128 门的实测结果</small><small id="point"></small></div>
+<section class="panel">
+<div class="flex"><h2>逐门模拟</h2><span id="prediction"></span></div>
+<div class="grid" style="grid-template-columns:var(--layout)">
+<div id="digitPanel"><canvas id="digit" height="448" width="448" aria-label="被当前类别的量子门读取的像素"></canvas>
+<small id="imgNote"></small></div>
+<div>
+<div class="row"><button id="prev">←</button><input id="number" type="number" min="1" max="10000" value="1" aria-label="图像序号"><button id="go">查看</button><button id="next">→</button><button id="wrong">找错题</button><button id="random">随机</button></div>
+<p>每类从 |0⟩ 开始，取最终 P(1) 最大的类别。点柱子看对应线路。</p>
+<div class="bars" id="bars"></div>
+<div class="flex"><span id="current"></span><span id="readout"></span></div>
+<input type="range" id="step" min="1" aria-label="查看当前类别的第几道门">
+<div id="gate"></div><p id="description"></p>
+<button id="qasm">导出该类别的 OpenQASM</button></div></div></section>
+<div class="panel"><h2>如何理解结果</h2><p>110 门在一万张里答对 9,501 张。相邻的 109 和 111 门版分别答对 9,490 和 9,499 张。不同门数有各自的训练权重，增加门数未必会提高成绩。这是一次实测搜索，未证明全局最优。</p>
+<p>各版本由经典计算机模拟一个量子比特，逐个执行 X、Y、Z 旋转，计数不含准备和测量。像素位置在训练结束后固定。每个输入门只用一个灰度值，未在前端计算图像特征。短线路中部分模型在训练时使用先前无梯度线路的输出做蒸馏。训练不求梯度。测试采用理想概率，未计入有限采样和设备噪声。</p>
+<small>MNIST · Yann LeCun、Corinna Cortes、Christopher Burges</small></div></main>
+<style>.grid{--layout: minmax(240px,1fr) minmax(0,2.25fr)}@media(max-width:720px){.grid{--layout:1fr}}</style>
+<script>
+const $=k=>document.getElementById(k),models=__MODELS__,unpack=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0));
+const inflate=bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+let raw,labels,key="scan110",m,idx=0,cls=7,ps=[],img,loading=0;
+const blue='#2448db',navy='#16243b',muted='#53637c';
+function chart(){
+ const c=$('chart'),{width:w,height:h}=c.getBoundingClientRect(),dpi=window.devicePixelRatio||1;c.width=Math.round(w*dpi);c.height=Math.round(h*dpi);
+ const g=c.getContext('2d');g.scale(dpi,dpi);
+ const x=d=>48+(d-50)*(w-64)/78,y=p=>15+(95.5-p)*(h-42)/2.6;
+ g.font="12px Arial";g.textBaseline='middle';
+ for(let p of [93,93.5,94,94.5,95,95.5]){
+   g.textAlign='right';g.fillStyle=p===95?'#b1431b':muted;g.fillText(p.toFixed(1)+'%',42,y(p));
+   g.strokeStyle=p===95?'#c86c39':'#d9dfe6';g.setLineDash(p===95?[5,3]:[]);g.beginPath();g.moveTo(48,y(p));g.lineTo(w-16,y(p));g.stroke();
+ }
+ g.setLineDash([]);g.fillStyle=muted;g.textAlign='center';
+ for(let d of (w>460?[50,60,70,80,90,100,110,120,128]:[50,70,90,110,128]))g.fillText(d,x(d),h-10)
+ g.strokeStyle=blue;g.lineWidth=2;g.beginPath();
+ for(let d=50;d<=128;d++)g.lineTo(x(d),y(models['scan'+d].correct/100));g.stroke();
+ let d=Number(key.slice(4));
+ if(key.startsWith('scan')&&d>=50&&d<=128){
+   let px=x(d),py=y(m.correct/100);g.beginPath();g.moveTo(px,py);g.lineTo(px,h-25);g.lineWidth=1;g.stroke();g.beginPath();g.arc(px,py,5,0,2*Math.PI);g.fillStyle=blue;g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();
+   $('point').textContent=d+' 门 · '+(m.correct/100).toFixed(2)+'%';
+ }else $('point').textContent='当前模型在图外';
+}
+function infer(k,num){
+ let model=models[k],w=model.gates,result=[],pos=0;
+ for(let n of model.stats.by_class){
+   let x=0,y=0,z=1;
+   for(let j=0;j<n;j++,pos+=4){
+     const a=w[pos],p=w[pos+1],angle=w[pos+3]+w[pos+2]*(p<0?0:raw[num*784+p]/255);
+     let c=Math.cos(angle),s=Math.sin(angle),t;
+     if(a===0){t=y;y=c*y-s*z;z=s*t+c*z}
+     if(a===1){t=x;x=c*x+s*z;z=-s*t+c*z}
+     if(a===2){t=x;x=c*x-s*y;y=s*t+c*y}
+   }result.push(Math.max(0,(1-z)/2))
+ }return result
+}
+function winning(v){return v.indexOf(Math.max(...v))}
+function pickClass(c){
+ cls=c;$('step').max=m.stats.by_class[c];$('step').value=m.stats.by_class[c];
+ $('bars').innerHTML=ps.map((p,i)=>'<button class="'+(cls===i?'sel':'')+'" aria-label="类别 '+i+'" onclick="pickClass('+i+')"><small>'+p.toFixed(3)+'</small><i style="height:'+p*88+'px"></i>'+i+'</button>').join('');
+ draw()
+}
+function startPos(){return m.stats.by_class.slice(0,cls).reduce((a,b)=>a+b,0)*4}
+function draw(){
+ const g=$('digit').getContext('2d'),w=m.gates,s=startPos(),j=+$('step').value,l=m.stats.by_class[cls];
+ g.fillStyle='#f3f4f4';g.fillRect(0,0,448,448);
+ for(let t=0;t<784;t++){
+    g.fillStyle='rgba(19,30,50,'+(img[t]/255)+')';g.fillRect(t%28*16,(t/28|0)*16,16,16);
+ }
+ for(let i=0;i<l;i++){
+    const p=w[s+4*i+1];if(p<0)continue;
+    let x=p%28*16,y=(p/28|0)*16;
+    g.fillStyle=i<j?'#3866f56b':'#91a7ef26';g.fillRect(x,y,16,16);
+    g.strokeStyle=i<j?'#426cef':'#91a7ef';g.lineWidth=1;g.strokeRect(x+.5,y+.5,15,15)
+ }
+ let t=s+4*(j-1),a=w[t],p=w[t+1],v=p>=0?img[p]:0,u=w[t+2]*v/255+w[t+3];
+ if(p>=0){g.strokeStyle='#f26724';g.lineWidth=5;g.strokeRect(p%28*16,(p/28|0)*16,16,16)}
+ $('imgNote').textContent='类别 '+cls+' · 读取 '+m.stats.distinct_pixels[cls]+' 个不同像素';
+ $('current').textContent='第 '+j+' / '+l+' 门';$('readout').textContent='类别 '+cls+' · P(1) = '+ps[cls].toFixed(4);
+ $('gate').textContent='R'+('xyz'[a])+'('+u.toFixed(5)+')    '+(p<0?'固定角度':('第 '+((p/28|0)+1)+' 行，第 '+(p%28+1)+' 列，灰度 '+v));
+ $('description').textContent=(p<0?'控制门与输入无关。':'θ = '+w[t+2].toFixed(5)+' × '+v+' / 255 '+(w[t+3]<0?'−':'+')+' '+Math.abs(w[t+3]).toFixed(5)+' 弧度。')+' 蓝格标记读取位置，橙框对应当前门。';
+}
+function setImage(n){
+ idx=(n+10000)%10000;img=raw.subarray(idx*784,idx*784+784);$('number').value=idx+1;
+ ps=infer(key,idx);const win=winning(ps);$('prediction').textContent='真值 '+labels[idx]+'　预测 '+win;$('prediction').style.color=win===labels[idx]?blue:'#bc4622';pickClass(win)
+}
+async function choose(k){
+ const token=++loading;let obj=models[k];
+ if(!obj.gates)obj.gates=new Float64Array(await inflate(unpack(obj.data)));
+ if(token!==loading)return;
+ key=k;m=obj;$('gates').textContent=m.stats.max_gates;$('pixels').textContent=m.stats.union;$('hits').textContent=m.correct.toLocaleString('en-US');$('accuracy').textContent=(m.correct/100).toFixed(2)+'%';
+ for(let el of $('choices').children)el.setAttribute('aria-pressed',el.dataset.k===key?'true':'false');
+ if(k.startsWith('scan')&&+k.slice(4)<=128)$('budget').value=+k.slice(4);
+ chart();setImage(idx)
+}
+function save(){
+ let w=m.gates,s=startPos(),lines=['OPENQASM 2.0;','include "qelib1.inc";','qreg q[1];','creg m[1];'];
+ for(let j=0;j<m.stats.by_class[cls];j++){
+    let t=s+4*j,p=w[t+1],angle=w[t+2]*(p<0?0:img[p]/255)+w[t+3];
+    lines.push('r'+'xyz'[w[t]]+'('+angle.toFixed(17)+') q[0];')
+ }lines.push('measure q[0] -> m[0];');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/plain'}));a.download=key+'-image'+(idx+1)+'-c'+cls+'.qasm';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+async function init(){
+ let zipped=unpack('__RAW__'),buf=await inflate(zipped);
+ raw=new Uint8Array(buf,0,7840000);labels=new Uint8Array(buf,7840000,10000);
+ await choose(key);$('status').textContent='本机运行　/　单比特理想模拟';
+ $('step').oninput=draw;$('budget').oninput=()=>choose('scan'+$('budget').value);
+ $('chart').onclick=e=>{let r=e.target.getBoundingClientRect();choose('scan'+Math.max(50,Math.min(128,Math.round(50+(e.clientX-r.left-48)*78/(r.width-64)))))};
+ for(let el of $('choices').children)el.onclick=()=>choose(el.dataset.k);
+ $('prev').onclick=()=>setImage(idx-1);$('next').onclick=()=>setImage(idx+1);$('random').onclick=()=>setImage(Math.random()*10000|0);
+ $('go').onclick=()=>setImage(Math.min(10000,Math.max(1,Math.round(+$('number').value)))-1);
+ $('number').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+ $('wrong').onclick=()=>{let j=idx;do{j=(j+1)%10000}while(winning(infer(key,j))===labels[j]);setImage(j)};
+ $('qasm').onclick=save;window.addEventListener('resize',chart);window.ready=true
+}
+init().catch(e=>{$('status').textContent='请使用新版浏览器';console.error(e)})
+</script></html>

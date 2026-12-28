@@ -1,0 +1,5 @@
+same.npz state discrepancy 8.532653232862231e-07 directional derivative -1.389322594125275 adjoint -1.3893224454892275 relative error 1.0698454635271031e-07
+s1.npz state discrepancy 6.373782565072261e-07 directional derivative 1.4122961439877455 adjoint 1.4122969910952197 relative error 5.998086716960334e-07
+xyz.npz state discrepancy 6.52863749728283e-07 directional derivative -0.18141987445652316 adjoint -0.1814181554585046 relative error 1.7189980185683407e-06
+e4.npz state discrepancy 6.82775646221323e-06 directional derivative -1.5070468046385341 adjoint -1.5070435967539748 relative error 2.1285898682417923e-06
+e4a.npz state discrepancy 4.765569869946695e-06 directional derivative -2.2108349669647254 adjoint -2.210831629722086 relative error 1.509494236084469e-06

@@ -1,0 +1,24 @@
+# Local Python and C++ builds
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+.env
+.env.*
+.DS_Store
+/build/
+/runs/
+
+# External training data and simulation assets
+mnist.npz
+commands.tar.gz
+speech.npz
+/experiments/control/hand/
+/experiments/control/go2/
+/experiments/control/stride.npy
+/experiments/control/fingers.npy
+/experiments/control/go2.mp4
+/experiments/vla/tabletops.json
+/experiments/video/orbit*.mp4
+/experiments/video/orbit*.png
+/experiments/video/loop14_parameters.npz

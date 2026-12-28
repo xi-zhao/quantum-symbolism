@@ -1,0 +1,203 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>784 个像素 → 1 个量子比特</title>
+<style>
+:root{--ink:#101724;--b:#2345ea;--p:#fafbf8;--m:#506170;--l:#cdd4d9}
+*{box-sizing:border-box}body{background:var(--p);color:var(--ink);font:16px/1.6 Arial,"Noto Sans CJK SC",sans-serif;margin:0}main{width:min(100% - 26px,1020px);margin:24px auto 60px}
+header,nav,.row,.spread{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.spread,header{justify-content:space-between}
+header{font-weight:600;font-size:14px;color:var(--m);padding-bottom:16px;border-bottom:1px solid var(--l)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:30px;margin:20px 0 0}
+canvas{display:block;width:100%;height:auto}#canvas{max-width:700px;margin:auto}
+aside{align-self:center}h2{font-size:19px;line-height:1.35;margin:0 0 10px}p{font-size:15px;margin:8px 0;color:var(--m)}
+button,select,input{font:inherit;line-height:1.25;border:1px solid var(--l);color:var(--ink);background:transparent;border-radius:6px;padding:9px 11px;font-size:14px;max-width:100%}
+button,select{cursor:pointer}button:hover,select:hover{border-color:var(--b)}button.main{background:var(--b);color:white;border-color:var(--b)}button:disabled{opacity:.55}
+#track{padding:0;width:100%;accent-color:var(--b);cursor:ew-resize}#number{width:90px}select{width:100%}
+section{border-top:1px solid var(--l);padding:17px 0;margin:0}section:first-child{border-top:0}
+.hide{display:none}#pad{width:185px;background:white;touch-action:none;border:1px dashed #93a2ba;margin:8px auto;cursor:crosshair}
+#status,#where{color:var(--b);font-size:14px;font-weight:700}summary{cursor:pointer;font-weight:700;color:var(--b)}details{border-top:1px solid var(--l);padding:16px 0}details p{max-width:850px}
+@media(max-width:760px){main{margin-top:12px}.layout{display:block;margin:8px 0}aside{display:flex;flex-direction:column}section{padding:14px 0}section:first-child{order:2;border-top:1px solid var(--l)}section:nth-child(2){order:1}section:nth-child(3){order:3}header{font-size:12px}h2{font-size:17px}#pad{width:164px}button,select,input{padding:8px;font-size:14px}.row{gap:6px}}
+</style>
+<main>
+<header><span>量子线路实验　/　MNIST</span><span id="status">读取原始像素…</span></header>
+<div class="layout">
+<canvas id="canvas" width="1080" height="1080" aria-label="当前输入，量子态运动轨迹和十个设置的测量概率"></canvas>
+<aside><section><h2>换一条线路</h2>
+<select id="variant" aria-label="量子线路"><option value="e4a">像素对 · 平移增强　98.42%</option><option value="e4">像素对 · 无增强　97.64%</option><option value="xyz">每个像素读一次　95.60%</option></select><p id="description"></p>
+</section><section><h2>试试其他数字</h2>
+<div class="row"><button id="draw" class="main">自己写</button><button id="wrong">看错题</button><button id="random">随机一张</button></div>
+<div id="custom" class="hide"><canvas id="pad" width="280" height="280" aria-label="手写区"></canvas>
+<div class="row"><button id="clear">清空画板</button><span>写在中间，松手计算</span></div></div>
+<div id="samples"><p>测试图编号 1 至 10,000</p><div class="row"><button id="prev">←</button><input type="number" aria-label="测试图编号" min="1" max="10000" value="1" id="number"><button id="next">→</button><button id="go">查看</button></div></div>
+</section><section><div class="spread"><h2>逐步看量子态</h2><span id="where"></span></div><input type="range" min="0" id="track" step="1" aria-label="线路进度">
+<div class="row"><button id="play" class="main">播放</button><button id="all">看最终结果</button></div>
+<p>点柱子切换类别。球面显示选中设置的轨迹。每根柱子代表独立的 P(1)，十个数不必加起来等于 1。</p>
+<button id="qasm">导出当前类别的 OpenQASM</button>
+</section></aside></div>
+<details><summary>笔画信息在哪里形成？</summary>
+<p>相距两格的像素各自控制 Rz 门。两个像素相等时，一对相反方向的相位旋转抵消，后面的旋转和逆旋转也抵消。遇到不同亮度，绕不同轴的门产生净旋转。下一对像素接着改变同一个量子态。中途没有测量、重置或神经网络参与。</p>
+<p>六门组里的 a、b 分别是单个像素灰度值乘以 2/255。奇偶组交替使用 X 和 Y，Y 组交换两个像素的次序。每个类别有各自训练出的 θ。水平、垂直及两个对角方向共 2,808 组，逐个执行 16,848 个旋转门。</p>
+<p>只读一遍的版本按行从左到右扫描，每个门的角度是对应像素的灰度除以 255 再乘该位置的训练权重，依次绕 X、Y、Z 旋转。</p></details>
+<details><summary>测试条件和限制</summary>
+<p>测试图保留 MNIST 原始的 28 × 28 灰度。手写区只是将画板等比缩到 28 × 28，不做居中。模型在本机以布洛赫向量模拟，每类独立从 |0⟩ 运行一次，比较最终测到 1 的理想概率。滑块用前缀线路模拟中间结果。实际硬件需要反复制备和测量。</p>
+<p>前 54,000 张训练，后 6,000 张验证。使用经典 Adam 训练。最高分版本只在训练时加入不超过一个像素的随机平移。三种模型的数字来自完整的 10,000 张官方测试图。手写输入不计入测试成绩。原始数据来自 LeCun、Cortes 和 Burges 的 MNIST。</p></details>
+</main>
+<script>
+const $=s=>document.getElementById(s), models=__MODELS__,unpack=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0));
+for(let m of Object.values(models)){m.w=new Float32Array(unpack(m.w).buffer);m.pred=unpack(m.pred)}
+const c=$('canvas'),g=c.getContext('2d'),B='#2142e9',K='#101724',G='#00745b',M='#566478',P='#fafbf8',L='#c6cdd3',R='#c54622',T=Math.PI*2;
+let raw,labels,im,model,steps,states,chosen,idx=0,drawMode=false,pos,timer,vid=false;
+function line(x,y,a,b,col=K,w=2){g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.strokeStyle=col;g.lineWidth=w;g.stroke()}
+function dot(x,y,r,col){g.beginPath();g.arc(x,y,r,0,T);g.fillStyle=col;g.fill()}
+function txt(s,x,y,n,color=K,bold=700,align='left',max=1050){
+ g.fillStyle=color;g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+n+'px Arial,"Noto Sans CJK SC",sans-serif';g.fillText(s,x,y,max)
+}
+function wireArrow(x,y){line(x,y,x+51,y,M,3);line(x+34,y-13,x+51,y,M,3);line(x+34,y+13,x+51,y,M,3)}
+function run(m,img,keep=true){
+ let n=m.a.length,pair=n!==784,sz=keep?3*(n+1):3, s=new Float64Array(10*sz);
+ const co=new Float64Array(784),si=new Float64Array(784);
+ if(pair)for(let i=0;i<784;i++){co[i]=Math.cos(img[i]*2/255);si[i]=Math.sin(img[i]*2/255)}
+ let final=[];
+ for(let j=0;j<10;j++){
+   let x=0,y=0,z=1,o=sz*j;s[o+2]=1;
+   for(let k=0;k<n;k++){
+     const a=m.a[k],w=m.w[j*n+k],ang=pair?w:w*img[m.p[k]]/255;
+     let cc=Math.cos(ang),ss=Math.sin(ang),old,u,v,A,F;
+     if(pair){
+       u=m.p[a][k];v=m.p[1-a][k];
+       // Rz(-a), Rz(+b) loaded one pixel at a time.
+       A=co[u];F=si[u];old=x;x=A*x+F*y;y=A*y-F*old;
+       A=co[v];F=si[v];old=x;x=A*x-F*y;y=A*y+F*old;
+     }
+     if(a===0){old=y;y=cc*y-ss*z;z=cc*z+ss*old}
+     if(a===1){old=x;x=cc*x+ss*z;z=cc*z-ss*old}
+     if(a===2){old=x;x=cc*x-ss*y;y=cc*y+ss*old}
+     if(pair){
+       A=co[v];F=si[v];old=x;x=A*x+F*y;y=A*y-F*old;
+       A=co[u];F=si[u];old=x;x=A*x-F*y;y=A*y+F*old;
+       if(a===0){old=y;y=cc*y+ss*z;z=cc*z-ss*old}
+       else{old=x;x=cc*x-ss*z;z=cc*z+ss*old}
+     }
+     if(keep){o+=3;s[o]=x;s[o+1]=y;s[o+2]=z}
+   }
+   final.push((1-z)/2);
+ }return {s,final,best:final.indexOf(Math.max(...final))}
+}
+function point(x,y,z){return [540+117*(.819*x+.574*y),305+117*(.574*.31*x-.819*.31*y-.9507*z)]}
+function sphere(k){
+ const bg=g.createRadialGradient(514,267,5,540,305,124);
+ bg.addColorStop(0,'#fff');bg.addColorStop(1,'#dce7ff');dot(540,305,117,bg);
+ function path(fn,color,w){g.beginPath();for(let j=0;j<=128;j++)g.lineTo(...fn(j*T/128));g.lineWidth=w;g.strokeStyle=color;g.stroke()}
+ for(let z of [-.75,-.4,0,.4,.75])path(t=>point(Math.sqrt(1-z*z)*Math.cos(t),Math.sqrt(1-z*z)*Math.sin(t),z),z?'#b8c7e8':'#899bc7',1.4);
+ for(let l=0;l<4;l++)path(t=>point(Math.cos(t)*Math.cos(l*Math.PI/4),Math.cos(t)*Math.sin(l*Math.PI/4),Math.sin(t)),'#a0b6da',1.3)
+ path(t=>[540+117*Math.cos(t),305+117*Math.sin(t)],'#788dce',2);
+ line(540,177,540,433,M,1.4);
+ let o=chosen*(steps+1)*3;
+ const loc=r=>point(states[o+3*r],states[o+3*r+1],states[o+3*r+2]);
+ g.beginPath();for(let j=0;j<=k;j++)g.lineTo(...loc(j));
+ g.strokeStyle='#078873b0';g.lineWidth=2.8;g.stroke();
+ let [x,y]=loc(k);line(540,305,x,y,B,4);dot(540,305,4,K);dot(...loc(0),5,K);dot(x,y,13,'white');dot(x,y,10,B)
+}
+function picture(selected){
+ for(let k=0;k<784;k++){
+  const l=im[k]/255;
+  if(l){g.fillStyle='rgba(10,18,29,'+l+')';g.fillRect(60+9*(k%28),179+9*(k/28|0),9,9)}
+ }
+ for(let k of selected){let x=60+9*(k%28),y=179+9*(k/28|0);g.strokeStyle=R;g.lineWidth=3;g.strokeRect(x-1,y-1,11,11)}
+ for(let a of [-1,1])for(let b of [-1,1]){
+    let x=186+a*121,y=305+b*121;line(x,y,x-a*22,y,K,4);line(x,y,x,y-22*b,K,4)
+ }
+}
+function render(k){
+ pos=k;const pair=steps!==784,done=k===steps;
+ const at=Math.max(0,k-1),ax=model.a[at],sel=pair?[model.p[ax][at],model.p[1-ax][at]]:[model.p[at]];
+ g.fillStyle=P;g.fillRect(0,0,1080,1080);
+ txt('784 个像素',44,78,67,K,750);txt('→',413,76,64,M,400,'center');txt('1 个量子比特',464,78,65,B,750,'left',372);
+ txt((model.correct/100).toFixed(2)+'%',1037,62,49,K,750,'right',177);txt('测试准确率',1034,111,26,M,400,'right');
+ line(49,148,1031,148,K,3);
+ picture(done||!k?[]:sel);wireArrow(334,305);sphere(k);wireArrow(691,305);
+ let probs=Array.from({length:10},(_,j)=>Math.max(0,(1-states[3*(j*(steps+1)+k)+2])*.5));
+ let best=probs.indexOf(Math.max(...probs));
+ let bad=idx>=0&&done&&best!==labels[idx];
+ if(done)txt(String(best),897,323,252,bad?R:B,700,'center');else txt(Math.floor(100*k/steps)+'%',895,311,114,B,700,'center',259);
+ txt(idx<0?'手写输入':'原图 · 真值 '+labels[idx],186,470,31,K,700,'center');
+ txt('类别 '+chosen+' 的量子态',540,470,30,K,700,'center');txt(!done?'线路进度':idx<0?'预测数字':bad?'预测错误':'预测正确',893,470,31,bad?R:K,700,'center');
+ line(49,504,1031,504,L);
+ let names=pair?['Rz(−a)','Rz(b)','R'+(ax?'y':'x')+'(θ)','Rz(−b)','Rz(a)','R'+(ax?'y':'x')+'(−θ)']:['R'+('xyz'[ax])+'(θ · p / 255)'];
+ txt(pair?'两个像素，六个门':'一个像素，一个门',49,551,35,B);
+ txt(pair?'第 '+(at+1).toLocaleString('en-US')+' / 2,808 组':'第 '+(at+1)+' / 784 个门',1031,551,30,M,500,'right');
+ line(50,634,1030,634,K,3);
+ for(let j=0;j<names.length;j++){
+   let x=pair?123+166*j:540,w=pair?132:330,gate=pair&&j%3<2;
+   g.fillStyle=gate?'#e0e8ff':'#d0efe5';g.strokeStyle=gate?B:G;g.lineWidth=2.7;
+   g.beginPath();g.roundRect(x-w/2,599,w,70,9);g.fill();g.stroke();
+   txt(names[j],x,635,33,gate?B:G,650,'center',w-12)
+ }
+ let frac=k/steps;
+ g.fillStyle='#dde2e7';g.fillRect(49,708,982,6);g.fillStyle=B;g.fillRect(49,708,frac*982,6);
+ txt('测到 1 的概率',49,761,30);txt('每个类别独立运行',1031,761,26,M,400,'right');
+ for(let j=0;j<10;j++){
+   let x=96+j*98.6,h=probs[j]*116,clr=j===best?B:j===chosen?G:'#aebbd0';
+   if(j===best&&bad)clr=R;
+   g.fillStyle=clr;g.beginPath();g.roundRect(x-28,910-h,56,Math.max(3,h),4);g.fill();
+   txt(String(j),x,944,30,j===best?clr:K,700,'center')
+ }
+ line(49,979,1031,979,K,2);
+ txt(model.correct.toLocaleString('en-US')+' / 10,000 正确',49,1027,32,B);
+ txt((pair?'每类 16,848 门':'每类 784 门')+'  ·  理想模拟',1031,1027,30,M,500,'right');
+ $('where').textContent=k.toLocaleString('en-US')+' / '+steps.toLocaleString('en-US');$('track').value=k
+}
+function setup(img,num){
+ idx=num;im=img;model=models[$('variant').value];steps=model.a.length;
+ let r=run(model,img);states=r.s;chosen=r.best;$('track').max=steps;
+ $('description').textContent=steps===784?'784 个灰度值，每个只读一次，按 X、Y、Z 顺序轮换。':'同一个比特重复读入像素，利用相位差感受四个方向的笔画。';
+ $('status').textContent=idx<0?'手写输入 · 本机运行':'测试集第 '+(idx+1).toLocaleString('en-US')+' 张';
+ render(steps)
+}
+function setImage(i){stop();i=(i+10000)%10000;$('number').value=i+1;setup(raw.subarray(i*784,(i+1)*784),i)}
+function stop(){if(timer)cancelAnimationFrame(timer);timer=0;$('play').textContent='播放'}
+function play(){if(timer){stop();return}let t0=performance.now(),from=pos===steps?0:pos;$('play').textContent='暂停';
+ function tick(){let k=Math.min(steps,Math.round(from+(performance.now()-t0)*steps/5600));render(k);if(k<steps)timer=requestAnimationFrame(tick);else stop()}
+ tick()}
+function save(){
+ let ans=['OPENQASM 2.0;','include "qelib1.inc";','qreg q[1];','creg m[1];'];
+ let add=(a,b)=>ans.push('r'+a+'('+b.toFixed(17)+') q[0];');
+ for(let k=0;k<steps;k++){let a=model.a[k],axis='xyz'[a],w=model.w[chosen*steps+k];
+ if(steps===784){add(axis,im[model.p[k]]*w/255);continue}
+ let u=im[model.p[a][k]]*2/255,v=im[model.p[1-a][k]]*2/255;
+ add('z',-u);add('z',v);add(axis,w);add('z',-v);add('z',u);add(axis,-w)}
+ ans.push('measure q[0] -> m[0];');let obj=URL.createObjectURL(new Blob([ans.join('\n')+'\n'],{type:'text/plain'}));
+ let a=document.createElement('a');a.href=obj;a.download='mnist-'+(idx<0?'custom':idx+1)+'-c'+chosen+'.qasm';a.click();setTimeout(()=>URL.revokeObjectURL(obj),5000)
+}
+function frameFilm(n){
+ const ids=[0,8,1,4,11,195,3,134,7,2],i=Math.floor((n+18)/45)%10,sub=(n+18)%45;
+ if(idx!==ids[i])setImage(ids[i]);
+ let phase=Math.min(1,sub/18);render(Math.round(steps*phase));
+ return c.toDataURL('image/png').split(',')[1]
+}
+async function start(){
+ let zipped=unpack('__RAW__'),x=await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ raw=new Uint8Array(x,0,7840000);labels=new Uint8Array(x,7840000,10000);setImage(0);
+ $('variant').onchange=()=>{stop();setup(im,idx)};$('track').oninput=()=>{stop();render(+$('track').value)};
+ $('play').onclick=play;$('all').onclick=()=>{stop();render(steps)};$('prev').onclick=()=>setImage(idx-1);$('next').onclick=()=>setImage(idx+1);
+ $('go').onclick=()=>setImage(Math.min(10000,Math.max(1,Math.round(+$('number').value)))-1);
+ $('number').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+ $('qasm').onclick=save;
+ c.onclick=e=>{const r=c.getBoundingClientRect();if((e.clientY-r.top)*1080/r.height>770&&(e.clientY-r.top)*1080/r.height<972){
+ chosen=Math.min(9,Math.max(0,Math.round(((e.clientX-r.left)*1080/r.width-96)/98.6)));render(pos)}};
+ const pad=$('pad'),ctx=pad.getContext('2d'),tiny=document.createElement('canvas');tiny.width=tiny.height=28;
+ function drawing(v){drawMode=v;$('custom').classList.toggle('hide',!v);$('samples').classList.toggle('hide',v);$('draw').textContent=v?'返回样例':'自己写';if(!v)$('go').click()}
+ $('draw').onclick=()=>{stop();drawing(!drawMode);if(drawMode)$('clear').click()};
+ $('wrong').onclick=()=>{if(drawMode)drawing(false);let j=idx;do{j=(j+1)%10000}while(labels[j]===model.pred[j]);setImage(j)};
+ $('random').onclick=()=>{if(drawMode)drawing(false);setImage(Math.floor(Math.random()*10000))};
+ $('clear').onclick=()=>{ctx.clearRect(0,0,280,280);$('status').textContent='写完松手后更新预测'};
+ const loc=e=>{const b=pad.getBoundingClientRect();return [(e.clientX-b.left)*280/b.width,(e.clientY-b.top)*280/b.height]};
+ let held=false;
+ pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);held=true;ctx.beginPath();ctx.moveTo(...loc(e));ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=23;ctx.strokeStyle=K};
+ pad.onpointermove=e=>{if(held){ctx.lineTo(...loc(e));ctx.stroke()}};
+ pad.onpointercancel=pad.onpointerup=()=>{if(!held)return;held=false;
+  let t=tiny.getContext('2d');t.imageSmoothingQuality='high';t.clearRect(0,0,28,28);t.drawImage(pad,0,0,28,28);
+  let px=t.getImageData(0,0,28,28).data;stop();setup(Uint8Array.from({length:784},(_,k)=>px[4*k+3]),-1)
+ };
+ window.ready=true
+}
+start().catch(e=>{$('status').textContent='请使用新版 Chrome / Safari / Firefox';console.error(e)})
+</script></html>

@@ -1,0 +1,11 @@
+model ref model_correct ref_correct model_only ref_only delta_pp McNemar_exact_p
+bin e4 9704 9764 87 147 -0.6 0.00010599
+bin net0 9704 9663 179 138 0.41 0.024511
+binaug e4a 9683 9842 44 203 -1.59 1.3637e-25
+binaug net1 9683 9762 99 178 -0.79 2.3934e-06
+grid e4 9736 9764 79 107 -0.28 0.047441
+grid net0 9736 9663 200 127 0.73 6.4164e-05
+gridaug e4a 9810 9842 58 90 -0.32 0.010583
+gridaug net1 9810 9762 138 90 0.48 0.0017921
+binaug bin 9683 9704 93 114 -0.21 0.16434
+gridaug grid 9810 9736 128 54 0.74 4.12e-08

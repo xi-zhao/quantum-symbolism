@@ -1,0 +1,25 @@
+{"data": "../data/mnist.npz", "out": "e4a.npz", "lib": "./edge.so", "passes": 1, "seed": 45, "epochs": 24, "batch": 512, "order": "rowcol", "init": 0.006, "lr": 0.00065, "beta": 8.0, "pairs": "HVDR", "scale": 2.0, "dual": true, "aug": true, "decay": 0.0}
+1 train 0.8955 val 5837 0.97283 std 0.0099 max 0.041 time 20.25
+2 train 0.96146 val 5871 0.9785 std 0.0115 max 0.053 time 31.02
+3 train 0.96891 val 5888 0.98133 std 0.013 max 0.07 time 38.22
+4 train 0.97269 val 5888 0.98133 std 0.0142 max 0.072 time 43.45
+5 train 0.97378 val 5892 0.982 std 0.0151 max 0.077 time 47.79
+6 train 0.97674 val 5877 0.9795 std 0.016 max 0.079 time 54.12
+7 train 0.97813 val 5895 0.9825 std 0.0168 max 0.09 time 58.95
+8 train 0.9793 val 5897 0.98283 std 0.0174 max 0.095 time 63.84
+9 train 0.98026 val 5911 0.98517 std 0.018 max 0.097 time 69.24
+10 train 0.98181 val 5909 0.98483 std 0.0185 max 0.1 time 75.14
+11 train 0.98202 val 5896 0.98267 std 0.0189 max 0.103 time 80.73
+12 train 0.98309 val 5899 0.98317 std 0.0193 max 0.108 time 85.89
+13 train 0.98385 val 5923 0.98717 std 0.0196 max 0.109 time 90.73
+14 train 0.9845 val 5920 0.98667 std 0.0198 max 0.113 time 95.19
+15 train 0.9855 val 5922 0.987 std 0.02 max 0.118 time 100.11
+16 train 0.98611 val 5918 0.98633 std 0.0202 max 0.118 time 105.34
+17 train 0.98648 val 5912 0.98533 std 0.0203 max 0.119 time 111.32
+18 train 0.98724 val 5912 0.98533 std 0.0204 max 0.117 time 117.93
+19 train 0.98659 val 5925 0.9875 std 0.0205 max 0.118 time 123.31
+20 train 0.98722 val 5917 0.98617 std 0.0205 max 0.119 time 127.42
+21 train 0.988 val 5922 0.987 std 0.0206 max 0.12 time 131.26
+22 train 0.98713 val 5926 0.98767 std 0.0206 max 0.121 time 136.21
+23 train 0.98828 val 5917 0.98617 std 0.0206 max 0.121 time 141.33
+24 train 0.98881 val 5917 0.98617 std 0.0206 max 0.121 time 145.73

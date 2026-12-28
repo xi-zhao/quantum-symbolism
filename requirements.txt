@@ -1,0 +1,2 @@
+# Tested with Python 3.12. No quantum SDK or accelerator is needed for verify.py.
+numpy==2.3.5

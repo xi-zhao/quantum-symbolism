@@ -1,0 +1,9 @@
+start 累计翻转 0 次 · 验证 8.20% 5
+end 累计翻转 65,383 次 · 验证 97.43% 7
+测试集第 150 张 9
+drawing 2
+download mnist-1-c7.qasm 16853
+grid 9736 mismatches 0
+gridaug 9810 mismatches 0
+bin 9704 mismatches 0
+binaug 9683 mismatches 0

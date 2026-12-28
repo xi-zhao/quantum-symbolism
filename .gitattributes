@@ -1,0 +1,14 @@
+# Keep the original experiment bytes, including CRLF in CSV and LF in tiny programs.
+* -text
+*.npz binary
+*.npy binary
+*.gz binary
+*.bin binary
+*.wav binary
+*.jpg binary
+*.png binary
+*.mp4 binary
+*.qasm linguist-generated
+*.log linguist-generated
+demo.html linguist-generated
+challenge.html linguist-generated

@@ -1,0 +1,1 @@
+from numpy import*;d.ctrl=.5+[3,2*(a:=cos(z:=4*d.time))*(b:=sin(z)),a*a-b*b]@([*b"8go.7,;GG[LI)|W^U{+ip"]**c_[15:18])*3e-20

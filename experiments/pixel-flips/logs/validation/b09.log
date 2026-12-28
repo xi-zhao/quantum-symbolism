@@ -1,0 +1,9 @@
+{"data": "../data/mnist.npz", "out": "b09.npz", "lib": "./search.so", "seed": 45, "scale": 2.0, "cap": 0.15, "plan": [[4096, 6, 0, 0], [4096, 6, 0, 0], [8192, 9, 0, 0], [8192, 9, 0, 0], [16384, 12, 0, 0], [16384, 12, 0, 0], [16384, 12, 0, 0]], "pairs": "HVDR", "dual": true, "init_scale": 0.009}
+init val 492
+1 4096 6 0 0 flips 11424 meanLoss 2.33786 0.40486 diff 0.5837 train 0.9126 val 5378 0.89633 t 1.36
+2 4096 6 0 0 flips 7171 meanLoss 0.49692 0.22379 diff -0.0071 train 0.9626 val 5580 0.93 t 2.2
+3 8192 9 0 0 flips 6435 meanLoss 0.26951 0.12687 diff 0.102 train 0.9786 val 5703 0.9505 t 4.07
+4 8192 9 0 0 flips 5758 meanLoss 0.21877 0.11891 diff 0.015 train 0.9799 val 5730 0.955 t 5.63
+5 16384 12 0 0 flips 5514 meanLoss 0.17819 0.0956 diff 0.214 train 0.979 val 5772 0.962 t 9.12
+6 16384 12 0 0 flips 4880 meanLoss 0.13868 0.08442 diff 0.0569 train 0.9817 val 5775 0.9625 t 12.99
+7 16384 12 0 0 flips 4813 meanLoss 0.13884 0.08813 diff 0.0345 train 0.9817 val 5783 0.96383 t 16.89

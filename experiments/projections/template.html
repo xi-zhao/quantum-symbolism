@@ -1,0 +1,172 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7 个量子比特 vs 神经网络 · MNIST</title>
+<style>
+:root{--p:#fafbf7;--k:#10161e;--g:#006d58;--b:#2345e6;--s:#52606b;--l:#c5ccc9;--o:#c4421c}
+*{box-sizing:border-box}body{margin:0;background:var(--p);color:var(--k);font:16px/1.6 Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(100% - 44px,1000px);margin:30px auto 72px}header,.line,.buttons,nav,.scope,.result,.tiles,.blocktop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.line,nav,.blocktop{justify-content:space-between}header{color:var(--s);font-size:14px;font-weight:600;letter-spacing:.4px}h1,h2,p{margin:0}
+h1{font-size:clamp(28px,5.8vw,64px);letter-spacing:-.05em;line-height:1.34;margin:17px 0 8px}h1 i{color:var(--s);font-style:normal;font-weight:400;font-size:.75em}
+.blue{color:var(--b)}.green{color:var(--g)}h2{font-size:clamp(22px,3.3vw,33px);letter-spacing:-.03em;line-height:1.35}
+.lede{font-size:clamp(15px,2vw,19px);margin-bottom:22px}.muted,small{color:var(--s)}.muted{font-size:14px}small{font-size:13px}
+button,select{font:inherit;font-size:15px;line-height:1.4;cursor:pointer;padding:9px 14px;border:1px solid var(--l);border-radius:7px;background:transparent;color:var(--k);touch-action:manipulation}
+button:hover,select:hover{border-color:var(--b);color:var(--b)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7391ff}
+.main{background:var(--b);border-color:var(--b);color:white;font-weight:600}.main:hover{background:#122db5;color:#fff}.off{display:none!important}
+nav{padding:17px 0;border-top:2px solid var(--k)}.buttons{gap:8px}#stage{display:grid;grid-template-columns:30% 35% 35%;align-items:stretch;border-top:1px solid var(--l);border-bottom:1px solid var(--l);padding:24px 0}
+.input,.model{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center}.input{padding-right:22px}.model{border-left:1px solid var(--l)}
+.pad{width:min(200px,100%);position:relative;margin:auto;background:linear-gradient(#13212a,#13212a) left top/18px 2px,linear-gradient(#13212a,#13212a) left top/2px 18px,linear-gradient(#13212a,#13212a) right top/2px 18px,linear-gradient(#13212a,#13212a) right top/18px 2px,linear-gradient(#13212a,#13212a) left bottom/2px 18px,linear-gradient(#13212a,#13212a) left bottom/18px 2px,linear-gradient(#13212a,#13212a) right bottom/2px 18px,linear-gradient(#13212a,#13212a) right bottom/18px 2px;background-repeat:no-repeat}
+canvas{display:block;width:100%}#input{touch-action:pan-y}#input.draw{touch-action:none;cursor:crosshair}#hint{position:absolute;inset:40% 0;pointer-events:none;font-size:18px;color:#7c8791}#caption{font-size:14px;margin-top:12px}
+.method{font-weight:700;font-size:clamp(17px,2.4vw,24px)}.rate{font-size:14px;color:var(--s)}
+.result{gap:4px;line-height:1.06;justify-content:center;font-size:clamp(74px,10vw,124px);font-weight:700;letter-spacing:-6px;margin:0 0 8px}.verdict{font-size:26px;letter-spacing:0;width:22px;margin-right:-25px;align-self:flex-end;padding-bottom:18px}
+.bad{color:var(--o)}.bars{display:grid;grid-template-columns:repeat(10,1fr);width:78%;gap:4px;max-width:245px;height:66px;align-items:end}
+.bars i{display:block;background:currentColor;opacity:.22;border-radius:2px 2px 0 0;min-height:2px}.bars b{display:block;font-size:12px;font-weight:400;line-height:20px}.bars .best i{opacity:1}.bars .best b{font-weight:700}
+#strip{padding:16px 0;min-height:88px}.tile{display:block;width:51px;height:51px;border:1px solid transparent;border-radius:5px;padding:1px}.tile.active{background:#e9edff;border:1.5px solid var(--b)}
+.tiles{gap:2px;flex-wrap:nowrap}.note{font-size:14px;color:var(--s);max-width:850px}
+section{border-top:2px solid var(--k);margin-top:32px;padding-top:26px}#live{font-weight:700;color:var(--b);font-size:34px}
+#chart{height:154px;margin-top:16px}#slider{accent-color:var(--b);width:100%;cursor:ew-resize;margin:5px auto}
+#grid{display:block;image-rendering:pixelated;width:100%;height:66px;margin-top:19px}#step{font-weight:700}details{margin-top:25px;border-top:1px solid var(--l);padding:17px 0 0}
+summary{cursor:pointer;color:var(--b);font-weight:700}details p{margin:12px 0;font-size:15px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;padding:16px;background:#eef2ee}
+@media(max-width:700px){main{width:calc(100% - 30px);margin:17px auto 40px}header{font-size:12px;gap:4px}h1{font-size:clamp(22px,6.9vw,44px)}.lede{margin-bottom:16px;font-size:14px}
+nav{gap:10px;padding:11px 0}.buttons{width:100%;gap:6px}select{flex:1;max-width:65%}button,select{font-size:14px;padding:8px 10px}
+#stage{grid-template-columns:1fr 1fr;row-gap:13px;padding:12px 0 16px}.input{grid-column:1/3;padding:0}#caption{margin-top:5px}.model:nth-child(2){border-left:0}
+.pad{width:154px}.pad:has(.draw){width:204px}#strip{min-height:0;padding:12px 0;gap:6px}.tiles{width:100%;justify-content:space-between}.tile{width:9.4%;height:auto}.bars{width:90%;height:51px;gap:3px}.rate{font-size:12px}.verdict{font-size:20px;padding-bottom:12px}#live{font-size:27px}.blocktop{gap:5px}#chart{height:128px}section{margin-top:22px}#grid{height:48px}}
+</style></head>
+<body><main>
+<header><span>量子符号主义　/　实验 01</span><span>MNIST　·　理想量子模拟</span></header>
+<h1><span class="blue">7 个量子比特</span> <i>vs</i> <span class="green">神经网络</span></h1>
+<p class="lede">同样的 10,000 张图，量子线路少答对 <strong>21</strong> 张。还有 <strong class="blue">63 张</strong>，只有它答对了。</p>
+<nav><div class="buttons" id="browse"><select aria-label="筛选图片" id="group"><option value="q">仅量子线路答对 · 63</option><option value="n">仅神经网络答对 · 84</option><option value="fail">两个都错 · 122</option><option value="both">两个都对 · 9,731</option><option value="all">全部 · 10,000</option></select>
+<button id="back" aria-label="上一张">←</button><button id="next">下一张 →</button></div>
+<div class="off buttons" id="writeTools"><button id="clear">重写</button><button id="sample">返回测试集</button></div>
+<button id="write" class="main">自己写一个 ↗</button></nav>
+<div id="stage">
+<div class="input"><div class="pad"><canvas id="input" width="280" height="280" aria-label="手写数字"></canvas><span id="hint" class="off">在这里写</span></div><div id="caption" aria-live="polite">正在读取测试图…</div></div>
+<div class="green model"><div class="method">神经网络</div><div class="rate">9,815 / 10,000　·　98.15%</div>
+<div class="result"><span id="an">–</span><span class="verdict" id="ac"></span></div><div class="bars" id="ab"></div></div>
+<div class="blue model"><div class="method">7 比特量子线路</div><div class="rate">9,794 / 10,000　·　97.94%</div>
+<div class="result"><span id="bn">–</span><span class="verdict" id="bc"></span></div><div class="bars" id="bb"></div></div>
+</div>
+<div class="line" id="strip"><div id="tiles" class="tiles"></div><span id="where" class="muted"></span></div>
+<p class="note" id="method">两边共用同一组 102 维图像特征。柱高按每个模型的最高分缩放，适合看各自的第二选择。你写的数字只在本机计算，不计入测试成绩。</p>
+<section><div class="blocktop"><h2>再缩到 <span class="blue">1 个量子比特</span></h2><span id="live">96.53%</span></div>
+<p>每次只翻一个权重位。拖动下方滑块，回看它从 846 张答对到 9,653 张的过程。</p>
+<canvas id="chart" width="1000" height="180" aria-label="随翻转次数变化的测试准确率"></canvas>
+<input id="slider" type="range" min="0" max="1639" value="1639" aria-label="已保留的翻转次数">
+<div class="line"><span id="step"></span><button id="play">▶ 重放训练</button></div>
+<canvas id="grid" width="306" height="60" aria-label="2040 个权重的正负号"></canvas>
+<div class="line"><small>上半为 Rₓ，下半为 Rᵧ。深色为正，浅色为负。</small><small>2,040 位 / 10 个设置</small></div>
+<p class="note" style="margin-top:14px">这是另一套单比特模型。训练只看训练集损失。方案选定后，再用保存的翻转顺序回放测试集。每张图分别跑十个类别设置，取测得 1 的概率最大的类别。</p>
+<details><summary>看完整的 500 字节推理程序</summary><p>输入 X 为一张 28 × 28 的 MNIST 图像。p 是预测类别。绿色和蓝色位图里的所有权重都编码在字符串里。程序用余弦公式求单比特精确概率的等价排名，gradient 在这里计算图像差分。Python 与 NumPy 本身不计入 500 字节。</p><pre id="src"></pre></details>
+<details><summary>7 比特怎样接手分类</summary>
+<p>两个模型都接收相同的归一化特征。神经网络使用 18 个 ReLU 隐藏单元，共 2,044 个参数。量子线路把 102 个输入值补零到 128 维，作为 7 比特量子态的振幅。20 个学习到的正交方向共含 2,040 个实数，借助 20 次 Householder 反射实现投影。模型保留前 20 个基态的概率，每两个相加对应一个数字，其余结果也计入测量次数。</p>
+<p>两边都用前 54,000 张训练，后 6,000 张验证，从四个随机种子中选出验证集最优版本，各训练 46 轮。页面使用与门电路数学等价的反射模拟。当前编译的线路含态制备共 7,686 个 CNOT。每图用 1,000 次理想抽样，40 轮平均准确率约 97.50%。硬件噪声未计入。</p>
+<p>实际判题时不传入标签。手写区先对笔迹缩放并按重心居中，随即使用与测试图片相同的分类过程。人工手写输入的分布与 MNIST 不同。</p>
+</details></section></main>
+<script>
+const D=__PAYLOAD__, $=id=>document.getElementById(id), arr=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)), topIdx=a=>a.indexOf(Math.max(...a));
+let data, labels, netpred, qpred, onepred, pool=[],cursor=0,writing=false,down=false;
+const pad=$('input'),ctx=pad.getContext('2d',{willReadFrequently:true}), all=arr(10000,i=>i);
+function display(canvas,img){
+ const c=canvas.getContext('2d'),m=document.createElement('canvas');m.width=m.height=28;
+ const z=m.getContext('2d'),o=z.createImageData(28,28);
+ img.forEach((v,i)=>{o.data[i*4]=16;o.data[i*4+1]=23;o.data[i*4+2]=30;o.data[i*4+3]=v});
+ z.putImageData(o,0,0);c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=false;c.drawImage(m,0,0,canvas.width,canvas.height)
+}
+function get(i){return data.subarray(i*784,(i+1)*784)}
+// Same 102 real inverse-FFT components as in NumPy, precomputed as a cosine table.
+const basis=arr(102,k=>{
+ const r=Math.floor(k/6)%3,t=Math.floor(k/18),v=Math.floor(k/3)%2,u=k%3;
+ const row=new Float64Array(6*784);
+ for(let c=0;c<6;c++)for(let i=0;i<784;i++){
+   let y=Math.floor(i/28),x=i%28;
+   row[c*784+i]=(x===0||x===27?1:2)*Math.cos(2*Math.PI*(u*Math.floor(c/2)/3+v*(c%2)/2+y*r/28+x*t/54))
+ }return row
+});
+function df(x,i,d){let u=(d===1?i%28:Math.floor(i/28));return u===0?x[i+d]-x[i]:u===27?x[i]-x[i-d]:(x[i+d]-x[i-d])/2}
+function features(x){
+ let a=[arr(784,i=>df(x,i,28)),arr(784,i=>df(x,i,1))],z=new Float64Array(6*784);
+ for(let i=0;i<784;i++)for(let j=0;j<2;j++){
+  z[j*784+i]=x[i]*(a[1][i]-a[0][i]);z[(2+j)*784+i]=x[i]*df(a[j],i,28);z[(4+j)*784+i]=x[i]*df(a[j],i,1)
+ }
+ let f=basis.map(row=>{let sum=0;for(let i=0;i<z.length;i++)sum+=z[i]*row[i];return sum}),l=Math.hypot(...f);
+ return l?f.map(v=>v/l):null
+}
+function predict(f){
+ const h=D.b.slice(),out=D.d.slice();
+ for(let i=0;i<102;i++)for(let j=0;j<18;j++)h[j]+=f[i]*D.A[i*18+j];
+ for(let i=0;i<18;i++)for(let j=0;j<10;j++)out[j]+=Math.max(0,h[i])*D.B[i*10+j];
+ const mx=Math.max(...out),u=f.concat(Array(26).fill(0));
+ for(let h of D.H){let dot=0;for(let i=0;i<128;i++)dot+=h[i]*u[i];for(let i=0;i<128;i++)u[i]-=2*dot*h[i]}
+ return [out.map(v=>Math.exp(v-mx)),arr(10,i=>u[i*2]**2+u[i*2+1]**2)]
+}
+function show(img,label){
+ const f=img&&features(img),scores=f?predict(f):[null,null];
+ scores.forEach((s,j)=>{
+   let k=j?'b':'a',p=s?topIdx(s):null,mark=$(k+'c'),rated=s&&label!=null;
+   $(k+'n').textContent=s?p:'–';mark.textContent=rated?(p===label?'✓':'×'):'';mark.className='verdict'+(rated&&p!==label?' bad':'');
+   let L=$(k+'b');L.replaceChildren();
+   for(let i=0;i<10;i++){let col=document.createElement('div'),b=document.createElement('i'),n=document.createElement('b');col.className=p===i?'best':'';
+    b.style.height=(s?s[i]/Math.max(...s)*(innerWidth>700?44:30):1)+'px';n.textContent=i;col.append(b,n);L.append(col)}
+ });
+}
+function select(index){
+ cursor=(index+pool.length)%pool.length;
+ const id=pool[cursor],img=get(id);display(pad,img);show(img,labels[id]);
+ $('caption').textContent='第 '+(id+1).toLocaleString('en-US')+' 张　·　真值 '+labels[id];
+ $('where').textContent=(cursor+1)+' / '+pool.length;
+ const row=$('tiles');row.replaceChildren();let offset=Math.min(Math.floor(cursor/10)*10,pool.length-10);
+ for(let k=offset;k<offset+10;k++){let btn=document.createElement('button'),thumb=document.createElement('canvas');thumb.width=thumb.height=56;
+ btn.setAttribute('aria-label','看第 '+(pool[k]+1)+' 张');btn.className='tile'+(k===cursor?' active':'');btn.onclick=()=>select(k);display(thumb,get(pool[k]));btn.append(thumb);row.append(btn)}
+}
+function filter(start=false){
+ const k=$('group').value;
+ pool=all.filter(i=>{let a=netpred[i]===labels[i],b=qpred[i]===labels[i];return k==='q'?b&&!a:k==='n'?a&&!b:k==='fail'?!a&&!b:k==='both'?a&&b:true});
+ select(start?pool.indexOf(1319):0)
+}
+function mode(v){
+ writing=v;down=false;for(let id of ['browse','strip','write'])$(id).classList.toggle('off',v);
+ $('writeTools').classList.toggle('off',!v);pad.classList.toggle('draw',v);$('hint').classList.toggle('off',!v);
+ if(v){ctx.clearRect(0,0,280,280);$('caption').textContent='写一个 0–9 的数字，松手看结果';show(null)}else select(cursor);
+}
+function scaled(){
+ let d=ctx.getImageData(0,0,280,280).data,l=280,r=0,t=280,b=0,cx=0,cy=0,m=0;
+ for(let i=0;i<78400;i++){let v=d[4*i+3];if(v<10)continue;let x=i%280,y=i/280|0;
+  l=Math.min(x,l);t=Math.min(y,t);r=Math.max(r,x);b=Math.max(b,y);m+=v;cx+=x*v;cy+=y*v}
+ if(!m)return null;
+ let s=20/Math.max(1,r-l+1,b-t+1),u=document.createElement('canvas');u.width=u.height=28;
+ let c=u.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ c.drawImage(pad,14-cx/m*s,14-cy/m*s,280*s,280*s);let q=c.getImageData(0,0,28,28).data;
+ return Uint8Array.from(arr(784,i=>q[4*i+3]))
+}
+function point(e){let r=pad.getBoundingClientRect();return [(e.clientX-r.left)*280/r.width,(e.clientY-r.top)*280/r.height]}
+pad.onpointerdown=e=>{if(!writing)return;pad.setPointerCapture(e.pointerId);down=true;$('hint').classList.add('off');let p=point(e);ctx.beginPath();ctx.moveTo(...p);ctx.lineWidth=23;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#10161e';ctx.lineTo(...p);ctx.stroke()};
+pad.onpointermove=e=>{if(!down)return;ctx.lineTo(...point(e));ctx.stroke()};
+pad.onpointerup=pad.onpointercancel=()=>{if(down){down=false;show(scaled());$('caption').textContent='你的手写数字　·　可继续补笔'}};
+const curve=D.curve,initbits=Uint8Array.from(D.trace.initial_signs,ch=>Number(ch)),edits=D.trace.accepted_flip_indices;
+function step(v){
+ $('step').textContent='已保留 '+v.toLocaleString('en-US')+' 次翻转　·　答对 '+curve[v].toLocaleString('en-US')+' 张';
+ $('live').textContent=(curve[v]/100).toFixed(2)+'%';
+ let c=$('chart').getContext('2d');c.clearRect(0,0,1000,180);
+ c.strokeStyle='#d2d6d2';c.lineWidth=1;for(let i=0;i<5;i++){c.beginPath();c.moveTo(0,10+40*i);c.lineTo(1000,10+40*i);c.stroke()}
+ const x=i=>6+i*988/1639,y=i=>170-curve[i]*.016;
+ for(let k of [1639,v]){c.beginPath();c.strokeStyle=k===v?'#2345e6':'#b2bdec';c.lineWidth=3;for(let i=0;i<=k;i++)c.lineTo(x(i),y(i));c.stroke()}
+ c.beginPath();c.arc(x(v),y(v),6,0,7);c.fillStyle='#2345e6';c.fill();
+ let bits=initbits.slice();for(let i=0;i<v;i++)bits[edits[i]]^=1;
+ let g=$('grid').getContext('2d');g.clearRect(0,0,306,60);bits.forEach((b,i)=>{g.fillStyle=b?(i<1020?'#2345e6':'#00765e'):'#d4dbd6';g.fillRect(i%102*3,(i/102|0)*3,2,2)})
+}
+let timer=null;
+function pause(){clearInterval(timer);timer=null;$('play').textContent='▶ 继续回放'}
+$('slider').oninput=e=>{pause();step(+e.target.value)};
+$('play').onclick=()=>{if(timer){pause();return}
+ let v=+$('slider').value;if(v>=1639)v=0;
+ $('play').textContent='暂停';let start=performance.now()-v*5;timer=setInterval(()=>{let k=Math.min(1639,Math.floor((performance.now()-start)/5));$('slider').value=k;step(k);if(k>=1639){pause();$('play').textContent='▶ 重放训练'}},40)};
+$('src').textContent=D.src;step(1639);
+async function begin(){
+ const bytes=Uint8Array.from(atob('__TEST__'),s=>s.charCodeAt(0));
+ data=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+ labels=data.subarray(7840000,7850000);netpred=data.subarray(7850000,7860000);qpred=data.subarray(7860000,7870000);onepred=data.subarray(7870000,7880000);
+ $('group').onchange=()=>filter();$('next').onclick=()=>select(cursor+1);$('back').onclick=()=>select(cursor-1);
+ $('write').onclick=$('clear').onclick=()=>mode(true);$('sample').onclick=()=>mode(false);
+ filter(true)
+}
+begin().catch(e=>{$('caption').textContent='请用新版 Chrome、Safari 或 Firefox 打开';console.error(e)})
+</script></body></html>

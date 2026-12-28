@@ -1,0 +1,4 @@
+qiskit 2.2.3
+xyz qubits 1 gates per setting 784 max_error 1.1102230246251565e-16 pred 7 label 7
+e4 qubits 1 gates per setting 16848 max_error 5.773159728050814e-15 pred 7 label 7
+e4a qubits 1 gates per setting 16848 max_error 1.2490009027033011e-15 pred 7 label 7

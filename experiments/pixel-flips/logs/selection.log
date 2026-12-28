@@ -1,0 +1,4 @@
+grid {'grid': 5820, 'fine': 5865, 'slow': 5878} -> slow
+f30833c554d4491c73abd83b8ee4f394977da992b87a7c7235dc78ce9d845c13
+gridaug {'gridaug': 5877, 'fineaug': 5892, 'mini': 5890, 'slowaug': 5904} -> slowaug
+ae90d15375d094661b2cd2a7066d9d8e12f826ed94a036992dcac228eff9fa37

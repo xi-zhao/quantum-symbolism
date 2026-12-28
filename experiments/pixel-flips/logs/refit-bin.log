@@ -1,0 +1,21 @@
+step 0.0 coordinates 200 all choices agree. max |delta Z| 9.313855686698957e-07 nonzero changes 77
+step 0.015625 coordinates 200 all choices agree. max |delta Z| 1.0825879294129592e-06 nonzero changes 190
+bin {"data": "/workspace/scratch/data/mnist.npz", "out": "models/bin.npz", "lib": "./search.so", "seed": 45, "scale": 2.0, "cap": 0.15, "plan": [[4096, 6, 0, 0], [4096, 6, 0, 0], [8192, 8, 0, 0], [8192, 8, 0, 0], [16384, 10, 0, 0], [16384, 10, 0, 0], [24576, 11, 0, 0], [24576, 11, 0, 0], [32768, 12, 0, 0], [32768, 12, 0, 0], [40960, 13, 0, 0], [40960, 13, 0, 0], [54000, 14, 0, 0], [54000, 14, 0, 0], [54000, 14, 0, 0]], "pairs": "HVDR", "dual": true, "init_scale": 0.009}
+bin init val 492
+bin 1 4096 6 0 0 flips 11424 meanLoss 2.33786 0.40486 diff 0.5837 train 0.9126 val 5378 0.89633 t 0.87
+bin 2 4096 6 0 0 flips 7171 meanLoss 0.49692 0.22379 diff -0.0071 train 0.9626 val 5580 0.93 t 1.67
+bin 3 8192 8 0 0 flips 6322 meanLoss 0.27729 0.14669 diff 0.044 train 0.9742 val 5712 0.952 t 3.16
+bin 4 8192 8 0 0 flips 5576 meanLoss 0.23215 0.13866 diff -0.0135 train 0.9753 val 5723 0.95383 t 4.89
+bin 5 16384 10 0 0 flips 5359 meanLoss 0.18893 0.11742 diff 0.1211 train 0.9744 val 5768 0.96133 t 7.61
+bin 6 16384 10 0 0 flips 4792 meanLoss 0.15189 0.10341 diff -0.0005 train 0.978 val 5762 0.96033 t 10.03
+bin 7 24576 11 0 0 flips 4460 meanLoss 0.14154 0.10477 diff 0.0469 train 0.9754 val 5802 0.967 t 14.22
+bin 8 24576 11 0 0 flips 4086 meanLoss 0.12682 0.09697 diff -0.0268 train 0.9776 val 5806 0.96767 t 18.41
+bin 9 32768 12 0 0 flips 3798 meanLoss 0.11164 0.08889 diff 0.0415 train 0.9785 val 5824 0.97067 t 23.56
+bin 10 32768 12 0 0 flips 3398 meanLoss 0.10493 0.0878 diff -0.0216 train 0.9781 val 5827 0.97117 t 28.77
+bin 11 40960 13 0 0 flips 2949 meanLoss 0.0956 0.08266 diff -0.0563 train 0.979 val 5836 0.97267 t 34.62
+bin 12 40960 13 0 0 flips 2418 meanLoss 0.08914 0.08011 diff -0.1446 train 0.98 val 5842 0.97367 t 42.52
+bin 13 54000 14 0 0 flips 1846 meanLoss 0.08193 0.07661 diff -0.018 train 0.9799 val 5841 0.9735 t 50.6
+bin 14 54000 14 0 0 flips 1004 meanLoss 0.07661 0.07461 diff -0.1865 train 0.9808 val 5844 0.974 t 59.02
+bin 15 54000 14 0 0 flips 780 meanLoss 0.07461 0.07309 diff -0.1819 train 0.9813 val 5846 0.97433 t 68.44
+{'name': 'bin', 'epoch': 15, 'val': 5846, 'accepted': 65383, 'candidates': 421200, 'angles': 2, 'packed_bytes': 3510, 'sha256': 'c31ffb0a660ddf30803c80a2d65eb206e0ac47096763f7b4e92e5b67cf3f34c6', 'weight_sha256': '650a9a04903e8df1996d797c81900aeb5b3f9d1518b7da19fe780339fc7100d8'}
+bin 9704 / 10000 time 18.53 s
